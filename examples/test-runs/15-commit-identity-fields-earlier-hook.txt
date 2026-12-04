@@ -1,0 +1,124 @@
+Earlier hook: pre-push 4ee37136, prepush_scan.py 10ce545f, pii.toml 0cbf808b (SHA-256, LF).
+git version 2.54.0.windows.1; Gitleaks 8.30.1; Python 3.14.3. All data is made up. <tmp> stands for the case's temporary folder.
+
+== clean control: neutral identity everywhere
+   exit 0: PASSED the hook
+   | files: 1; commits: 1; items: 4; findings: 0; unreadable: 0; released: 0; approved: 0
+   | To <tmp>\remote.git
+   |  * [new branch]      main -> main
+
+== owner's e-mail in the commit message: jan.wisniak@poczta-testowa.pl
+   exit 1: BLOCKED by a finding
+   | files: 1; commits: 1; items: 4; findings: 1; unreadable: 0; released: 0; approved: 0
+   |   finding: rule pii-email commit object e1c67da10b27887457ba46532c113d470f80070e | sha256 6eb45184e7fcbd3d0ee9ad032ed955738bc36ee17a5d09a511d1bc71cf065762
+   | pre-push check: BLOCKED: the scan found problems or could not finish (exit 1)
+   | error: failed to push some refs to '<tmp>\remote.git'
+
+== owner's e-mail in the author field: jan.wisniak@poczta-testowa.pl
+   exit 0: PASSED the hook, the value is now on the remote
+   | files: 1; commits: 1; items: 4; findings: 0; unreadable: 0; released: 0; approved: 0
+   | To <tmp>\remote.git
+   |  * [new branch]      main -> main
+   remote holds: author Test Dev <jan.wisniak@poczta-testowa.pl> 1796391697 +0100
+
+== owner's e-mail in the committer field: jan.wisniak@poczta-testowa.pl
+   exit 0: PASSED the hook, the value is now on the remote
+   | files: 1; commits: 1; items: 4; findings: 0; unreadable: 0; released: 0; approved: 0
+   | To <tmp>\remote.git
+   |  * [new branch]      main -> main
+   remote holds: committer Test Dev <jan.wisniak@poczta-testowa.pl> 1796391701 +0100
+
+== owner's e-mail in the tag message: jan.wisniak@poczta-testowa.pl
+   exit 1: BLOCKED by a finding
+   | files: 1; commits: 1; items: 6; findings: 1; unreadable: 0; released: 0; approved: 0
+   |   finding: rule pii-email tag object 2096c0a1337f0fff816742d794c204aa480e4731 | sha256 f7ea11896ccac8514dc85d7f2d59f60f13708cd8bf0444e149ffae2039aa3d2c
+   | pre-push check: BLOCKED: the scan found problems or could not finish (exit 1)
+   | error: failed to push some refs to '<tmp>\remote.git'
+
+== owner's e-mail in the tagger field: jan.wisniak@poczta-testowa.pl
+   exit 0: PASSED the hook, the value is now on the remote
+   | files: 1; commits: 1; items: 6; findings: 0; unreadable: 0; released: 0; approved: 0
+   | To <tmp>\remote.git
+   |  * [new branch]      main -> main
+   |  * [new tag]         v1 -> v1
+   remote holds: tagger Test Dev <jan.wisniak@poczta-testowa.pl> 1796391709 +0100
+
+== another person's e-mail in the commit message: anna.nowak@firma-testowa.pl
+   exit 1: BLOCKED by a finding
+   | files: 1; commits: 1; items: 4; findings: 1; unreadable: 0; released: 0; approved: 0
+   |   finding: rule pii-email commit object f52221c938d6bc1a343ea4f326ded008a472d216 | sha256 ad9a76e673f815ee2fa8ea436a821eeb83a978b25ac8f74104c1540f1fbda22b
+   | pre-push check: BLOCKED: the scan found problems or could not finish (exit 1)
+   | error: failed to push some refs to '<tmp>\remote.git'
+
+== another person's e-mail in the author field: anna.nowak@firma-testowa.pl
+   exit 0: PASSED the hook, the value is now on the remote
+   | files: 1; commits: 1; items: 4; findings: 0; unreadable: 0; released: 0; approved: 0
+   | To <tmp>\remote.git
+   |  * [new branch]      main -> main
+   remote holds: author Test Dev <anna.nowak@firma-testowa.pl> 1796391717 +0100
+
+== another person's e-mail in the committer field: anna.nowak@firma-testowa.pl
+   exit 0: PASSED the hook, the value is now on the remote
+   | files: 1; commits: 1; items: 4; findings: 0; unreadable: 0; released: 0; approved: 0
+   | To <tmp>\remote.git
+   |  * [new branch]      main -> main
+   remote holds: committer Test Dev <anna.nowak@firma-testowa.pl> 1796391721 +0100
+
+== another person's e-mail in the tag message: anna.nowak@firma-testowa.pl
+   exit 1: BLOCKED by a finding
+   | files: 1; commits: 1; items: 6; findings: 1; unreadable: 0; released: 0; approved: 0
+   |   finding: rule pii-email tag object 37a3e9d516da5acfe3c5d5f1f5a39000ab1d70ca | sha256 47575f316e750d7908e9d28e30ab3095bdf4312b49a5867a1b3386342fb136a3
+   | pre-push check: BLOCKED: the scan found problems or could not finish (exit 1)
+   | error: failed to push some refs to '<tmp>\remote.git'
+
+== another person's e-mail in the tagger field: anna.nowak@firma-testowa.pl
+   exit 0: PASSED the hook, the value is now on the remote
+   | files: 1; commits: 1; items: 6; findings: 0; unreadable: 0; released: 0; approved: 0
+   | To <tmp>\remote.git
+   |  * [new branch]      main -> main
+   |  * [new tag]         v1 -> v1
+   remote holds: tagger Test Dev <anna.nowak@firma-testowa.pl> 1796391730 +0100
+
+== owner's name in the commit message: Jan Wiśniak
+   exit 1: BLOCKED by a finding
+   | files: 1; commits: 1; items: 4; findings: 1; unreadable: 0; released: 0; approved: 0
+   |   finding: rule pii-private-1 commit object f1f197ffbc222d07811475becb149046b69fb1c1 | sha256 35d6409adfcadecccd1fb241e02d31296a87beedd7026f1e0fc287a8eb43b8dc
+   | pre-push check: BLOCKED: the scan found problems or could not finish (exit 1)
+   | error: failed to push some refs to '<tmp>\remote.git'
+
+== owner's name in the author field: Jan Wiśniak
+   exit 0: PASSED the hook, the value is now on the remote
+   | files: 1; commits: 1; items: 4; findings: 0; unreadable: 0; released: 0; approved: 0
+   | To <tmp>\remote.git
+   |  * [new branch]      main -> main
+   remote holds: author Jan Wiśniak <dev@example.com> 1796391737 +0100
+
+== owner's name in the committer field: Jan Wiśniak
+   exit 0: PASSED the hook, the value is now on the remote
+   | files: 1; commits: 1; items: 4; findings: 0; unreadable: 0; released: 0; approved: 0
+   | To <tmp>\remote.git
+   |  * [new branch]      main -> main
+   remote holds: committer Jan Wiśniak <dev@example.com> 1796391741 +0100
+
+== owner's name in the tag message: Jan Wiśniak
+   exit 1: BLOCKED by a finding
+   | files: 1; commits: 1; items: 6; findings: 1; unreadable: 0; released: 0; approved: 0
+   |   finding: rule pii-private-1 tag object 1da31336026c41638ecd48be63be5a073fb30c99 | sha256 6ee1b78625c0e06532918578540b6180d70c7cc88495b87eae77851f2f5ae3b1
+   | pre-push check: BLOCKED: the scan found problems or could not finish (exit 1)
+   | error: failed to push some refs to '<tmp>\remote.git'
+
+== owner's name in the tagger field: Jan Wiśniak
+   exit 0: PASSED the hook, the value is now on the remote
+   | files: 1; commits: 1; items: 6; findings: 0; unreadable: 0; released: 0; approved: 0
+   | To <tmp>\remote.git
+   |  * [new branch]      main -> main
+   |  * [new tag]         v1 -> v1
+   remote holds: tagger Jan Wiśniak <dev@example.com> 1796391749 +0100
+
+== guard v5 (29153e15) on identity lines, if they were read as plain text
+ok   []  author Test Dev <dev@example.com> 1764860000 +0100
+FAIL ['email']  committer GitHub <noreply@github.com> 1764860000 +0100
+FAIL ['email']  author somebody <12345678+somebody@users.noreply.github.com> 1764860000 +0100
+ok   []  author dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com> 1764860000 +0100
+FAIL ['email', 'own-login', 'own-name']  author somebody <12345678+jwisniak@users.noreply.github.com> 1764860000 +0100
+FAIL ['email', 'own-name']  author Jan Wiśniak <12345678+somebody@users.noreply.github.com> 1764860000 +0100

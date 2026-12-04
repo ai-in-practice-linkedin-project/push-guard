@@ -1,0 +1,32 @@
+repositories read: 14
+
+== identity fields, all history (commits and annotated tags)
+author: 60 in total, 2 distinct names
+   GitHub user no-reply: 35 (distinct addresses: 1)
+   any other address: 25 (distinct addresses: 1)
+committer: 60 in total, 3 distinct names
+   GitHub user no-reply: 13 (distinct addresses: 1)
+   GitHub's own (noreply@github.com): 22 (distinct addresses: 1)
+   any other address: 25 (distinct addresses: 1)
+tagger: 0 in total, 0 distinct names
+
+== commits whose author or committer is 'any other address'
+a mailbox at a public mail provider: commits: 25, of them already on a remote: 24, repositories: 13
+
+== commit messages (read by the hook today)
+commits: 60
+with an address in the message: 8
+of these, only in Co-authored-by or Signed-off-by lines: 8
+addresses in messages that are a service's no-reply address: 8
+
+== e-mail shapes in all file versions of all history, plain text only, this project left out
+file versions: 710
+.md: matches: 0
+.md: file versions: 0
+.py: matches: 0
+.py: file versions: 0
+.zip: matches: 0
+.zip: file versions: 0
+file versions with an address of another ending (found today): 0
+not text or very large: 59
+most file versions in one repository: 104

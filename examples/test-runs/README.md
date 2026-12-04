@@ -21,6 +21,9 @@ of the SHA-256 of `drafts/guard/proto/guard.py` as stored in Git (LF line ending
 | `12-escape-variants-on-guard-v4.txt` | `d1be0f50` | `escapes.py` | author of v5 | shows the new variants did fail before the fix |
 | `13-real-files-guard-v4-and-v5.txt` | `d1be0f50`, `29153e15` | copies of the owner's repositories | real files, made-up profile | `compare_versions.py`; counts only |
 | `14-email-file-endings-gap-guard-v5.txt` | `29153e15` | five made-up addresses that differ only in the domain ending | author of v5, checking a report | `.pl` and `.com` are caught; `.md`, `.py` and `.zip` pass |
+| `15-commit-identity-fields-earlier-hook.txt` | earlier hook; last part `29153e15` | a made-up name and two made-up addresses, each in the commit message, tag message, author, committer and tagger field | `identity_fields.py`, written while planning the next round, checking a report | real pushes to throwaway remotes: the message twins are blocked, the identity fields reach the remote |
+| `16-real-history-identities-and-endings.txt` | `29153e15` | temporary mirror clones of the owner's repositories, all history | `measure_open_items.py` | counts and categories only, no values or names |
+| `17-candidate-fixes-probe.txt` | `29153e15`, patched in memory | candidate fixes on all known cases, real file versions and hard cases | `probe_candidates.py`; hard cases by the candidates' author | not independent; `guard.py` itself is unchanged |
 
 The scripts that produced files 00 to 03 for the earlier hook ran only in the session folder layout. They were
 removed from the working tree and stay in Git history (commits `f34ac99` and `bd38340`).
