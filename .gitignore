@@ -1,0 +1,13 @@
+# Python caches of the generator and its tests
+__pycache__/
+*.py[cod]
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+
+# Local distribution archives
+/release/
