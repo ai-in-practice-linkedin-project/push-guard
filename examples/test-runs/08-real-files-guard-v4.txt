@@ -1,0 +1,14 @@
+ai-benchmark-model-comparison-2026: 41 text files, 10 not text, 36 s, FALSE ALARMS (own-*) in 0 files; by type: {}
+ai-brain-specification: 25 text files, 1 not text, 1 s, FALSE ALARMS (own-*) in 0 files; by type: {}
+ai-chat-blueprint: 29 text files, 0 not text, 4 s, FALSE ALARMS (own-*) in 0 files; by type: {}
+ai-chat-blueprint-test: 26 text files, 0 not text, 4 s, FALSE ALARMS (own-*) in 0 files; by type: {}
+ai-delivery-orchestrator-blueprint: 49 text files, 14 not text, 26 s, FALSE ALARMS (own-*) in 0 files; by type: {'password': 1}
+ai-project-blueprint: 29 text files, 0 not text, 7 s, FALSE ALARMS (own-*) in 0 files; by type: {}
+claude-voice-assistant: 33 text files, 10 not text, 4 s, FALSE ALARMS (own-*) in 0 files; by type: {}
+cv-ai-architect-project-definition: 39 text files, 0 not text, 4 s, FALSE ALARMS (own-*) in 0 files; by type: {}
+cv-prompt-generator-3-stages: 88 text files, 0 not text, 60 s, FALSE ALARMS (own-*) in 0 files; by type: {}
+forex-ai-arena-superprompt: 28 text files, 0 not text, 1 s, FALSE ALARMS (own-*) in 0 files; by type: {}
+job-offer-rating-algorithm-sfia9: 44 text files, 25 not text, 10 s, FALSE ALARMS (own-*) in 0 files; by type: {}
+knowledge-map-generator: 54 text files, 0 not text, 18 s, FALSE ALARMS (own-*) in 0 files; by type: {}
+logic-auditor: 51 text files, 0 not text, 1 s, FALSE ALARMS (own-*) in 0 files; by type: {}
+TOTAL files with each kind: {'password': 1}

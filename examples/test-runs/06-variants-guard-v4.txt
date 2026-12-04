@@ -1,0 +1,2 @@
+== variants that must FAIL: 1518 cases, 1518 right, 0 wrong
+== near misses that must pass: 137 cases, 137 right, 0 wrong

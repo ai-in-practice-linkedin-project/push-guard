@@ -26,7 +26,10 @@ def fold(text: str) -> str:
 
 # ------------------------------------------------------------------ decoding
 
-B64 = re.compile(r"[A-Za-z0-9+/_\-]{12,}={0,2}")
+B64 = re.compile(r"[A-Za-z0-9+/_\-]{8,}={0,2}")
+INVISIBLE = re.compile("[­​-‏⁠-⁤﻿]")
+JSON_ESCAPE = re.compile(r'\\([tnr"/\\])')
+ESCAPED = {"t": "\t", "n": "\n", "r": "\r", '"': '"', "/": "/", "\\": "\\"}
 UESC = re.compile(r"\\u([0-9a-fA-F]{4})")
 TAGS = re.compile(r"<[^<>]{1,200}>")
 JOINED_LITERALS = re.compile(r"[\"']\s*\+?\s*[\"']")  # "PL61 1090 " "0000 ..." or 'a' + 'b' in source code
@@ -60,7 +63,7 @@ def from_rtf(text: str):
 
 
 def readable(text: str) -> bool:
-    return sum(c.isprintable() or c in "\r\n\t" for c in text) >= 0.95 * len(text)
+    return sum(c.isprintable() or c.isspace() or unicodedata.category(c) == "Cf" for c in text) >= 0.95 * len(text)
 
 
 def from_base64(text: str):
@@ -83,7 +86,8 @@ def forms(text: str, depth: int = 3) -> list[str]:
         new = []
         for item in frontier:
             candidates = [html.unescape(item), UESC.sub(lambda m: chr(int(m[1], 16)), item), TAGS.sub("", item),
-                          JOINED_LITERALS.sub("", item), CAMEL.sub(r"\1 \2", item)]
+                          JOINED_LITERALS.sub("", item), CAMEL.sub(r"\1 \2", item), INVISIBLE.sub("", item),
+                          JSON_ESCAPE.sub(lambda m: ESCAPED[m[1]], item)]
             if "%" in item:
                 candidates.append(urllib.parse.unquote(item))
             if QP.search(item):
@@ -294,9 +298,13 @@ FILE_ENDINGS = {"png", "jpg", "jpeg", "webp", "gif", "svg", "ico", "yml", "yaml"
                 "txt", "css", "html", "htm", "zip", "toml", "lock", "xml", "csv"}
 # A label, possibly inside a longer name (DB_PASSWORD), possibly quoted (JSON), possibly followed by up to two
 # words before the colon (Hasło do VPN:). With words in between, the value must hold a digit or a sign.
-LABEL = (r"(?:[a-z0-9]+[_\-])*(?:password|passwd|passwort|kennwort|pwd|pass|haslo|secret|api[_\-]?key|token)"
-         r"(?:[_\-][a-z0-9]+)*")
-PASSWORD = re.compile(r"(?<![a-z0-9])" + LABEL + r"[\"']?(\s+[a-z0-9._\-]+){0,2}\s*[:=]\s*[\"']?([^\s\"'<>;,(){}]{4,})")
+# "pass" counts only as a word of its own (core_pass, r_pass are code names); the value must be on the same line.
+LABEL = (r"(?:(?:[a-z0-9]+[_\-])*(?:password|passwd|passwort|kennwort|pwd|haslo|secret|api[_\-]?key|token)"
+         r"(?:[_\-][a-z0-9]+)*|pass)")
+PASSWORD = re.compile(r"(?<![a-z0-9_\-])" + LABEL + r"(?![a-z0-9_\-])[\"']?([^\S\n]+[a-z0-9._\-]+){0,2}[^\S\n]*[:=]"
+                      r"[^\S\n]*[\"']?([^\s\"'<>;,(){}]{4,})")
+CODE_NAME = re.compile(r"[a-z_][a-z_]*")  # repo_dir, str, optional: a name in code, no digit
+TYPE_NAMES = {"str", "bytes", "bool", "optional", "string", "secretstr", "any", "none", "text", "char", "varchar"}
 PLACEHOLDER = re.compile(r"(?:changeme|change_me|password|haslo|secret|example|placeholder|dummy|test|x{3,}|\*+|todo|none|null"
                          r"|true|false|undefined|your[\-_].*|\$.*|%.*|os\.environ.*|process\.env.*|getenv.*|env\..*)$")
 URL_PASSWORD = re.compile(r"\b[a-z][a-z0-9+.\-]*://[^\s:/@]+:([^\s@/]+)@")
@@ -324,6 +332,11 @@ def by_type(folded: str):
         if match[1] and value.isalpha():
             continue
         if re.fullmatch(r"[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)+", value):  # settings.SECRET: a name in code
+            continue
+        if "_" in value and CODE_NAME.fullmatch(value):
+            continue
+        if folded[match.start():match.end()].split(":")[0].strip() != "pass" and CODE_NAME.fullmatch(value) \
+                and folded[match.start(2) - 2:match.start(2)].strip().endswith(":") and value in TYPE_NAMES:
             continue
         yield "password"
     for match in URL_PASSWORD.finditer(folded):
