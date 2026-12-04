@@ -1,0 +1,107 @@
+ok   E1 clean text
+ok   E1 line starting with @
+ok   E1 line starting with @ removed later
+ok   E1 +48 phone in a file
+ok   E1 +48 phone in a commit message
+ok   E1 e-mail removed in a later commit only
+ok   E1 clean Word file
+ok   E1 second clean push
+ok   E1 own name only in temporary path, Word
+ok   E1 own name only in temporary path, ZIP
+ok   E1 clean tag
+ok   E1 branch deletion
+ok   E1 e-mail in text
+ok   E1 own name in text
+ok   E1 own name in Word
+ok   E1 name split by formatting
+ok   E1 name in capital .DOCX
+ok   E1 added then removed
+ok   E1 e-mail in commit message
+ok   E1 e-mail in tag message
+ok   E1 e-mail only in a merge
+ok   E1 e-mail in ZIP
+ok   E1 street on two lines
+ok   E1 item after 400 KB
+ok   E1 Polish file name
+ok   E1 picture in Word
+ok   E1 spreadsheet inside Word
+ok   E1 e-mail only in a Word link
+ok   E1 name only in a Word header
+ok   E1 ZIP inside ZIP
+ok   E1 damaged Word file
+ok   E1 binary file
+ok   E1 UTF-16 file
+ok   E1 Polish Windows encoding (now allowed)
+ok   E1 text-like PDF
+ok   E1 empty rules file
+ok   E1 clean UTF-16 file
+ok   E2 PESEL
+ok   E2 IBAN
+ok   E2 mobile without +48
+ok   E2 birth date
+ok   E2 declined private name
+ok   E2 Word with picture and leak reports both
+ok   E2 approved picture, clean text
+ok   E2 approved picture, leak
+ok   E2 approved text-like picture, leak inside it
+ok   E2 changed approved picture
+ok   E2 approval of unreadable container
+ok   E2 prefix MZ
+ok   E2 prefix rtf
+ok   E2 prefix PK
+ok   E2 prefix %!PS
+ok   E2 prefix FWS
+ok   E2 file name starting MZ with private name
+ok   E2 RTF file
+ok   E2 Word name split by tab element
+ok   E2 Word name split by break element
+ok   E2 character reference
+ok   E2 ZIP archive comment
+ok   E2 ZIP directory entry name
+ok   E2 concatenated ZIP
+ok   E2 private name joined by underscore
+ok   E2 private name joined by dot
+ok   E2 private name joined by hyphen
+ok   E2 ISO-8859-2 private name
+ok   E2 SVG with base64 data URI
+ok   E2 e-mail only in a mergetag header
+ok   E2 released false alarm
+ok   E2 release for another rule
+ok   E2 release after a content change
+ok   X release of one rule leaves the other rule blocking
+ok   E2 pii.python not set
+ok   E2 pii.python missing file
+ok   E2 pii.scanner not set
+ok   E2 pii.scanner missing file
+ok   E2 pii.config not set
+ok   E2 pii.config missing file
+ok   E2 pii.private not set
+ok   E2 pii.private missing file
+ok   E2 private list empty
+ok   E2 private list without entry
+ok   E2 approval file missing
+ok   E2 release file missing
+ok   E2 Gitleaks missing
+ok   E2 other Gitleaks version
+ok   E2 single e-mail at byte 153653
+ok   E2 single e-mail at byte 182333
+ok   E2 finding only in an older commit
+ok   X PESEL-shaped digits inside a lock file hash
+ok   X PESEL glued to a short word
+ok   X PESEL standing next to a hash
+ok   X rules that miss the test address
+ok   X made-up secret
+ok   X address the default allow list hid
+ok   X git replace does not hide
+ok   X tag of a blob
+ok   X clean ZIP with data descriptors
+ok   X leak in ZIP with data descriptors
+ok   X bytes after a ZIP entry
+ok   X release file inside a repository
+      223999 bytes, 8000 addresses, 0 missing
+ok   E2 dense addresses on one line
+      223999 bytes, 8000 addresses, 0 missing
+ok   E2 dense addresses, single line breaks
+      blocked: Gitleaks skipped an item
+ok   X a skipped item is noticed
+passed 103 of 103

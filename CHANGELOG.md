@@ -21,4 +21,7 @@ Project created from AI Chat Blueprint 0.4.0.
 - The earlier hook missed 23 of 70 random leaks: replaced by the value-based guard (v1).
 - Tester 1's nine misses and one false alarm (v2); tester 2's two misses and one false alarm (v3); 13 variant
   misses and 24 password false alarms on real files (v4).
+- The earlier hook's results on tester 1's cases (48 of 90, 57 of 70) had no saved output: re-run on
+  2026-12-04 with the same numbers and saved. The log of its own 103 tests was added.
+- Scripts that ran only in the session folder layout were removed; Git history keeps them.
 - Open: tester 3's 25 misses and one false alarm against guard v4; see `drafts/guard/solution.md`, section 6.

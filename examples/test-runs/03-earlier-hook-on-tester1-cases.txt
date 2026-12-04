@@ -1,0 +1,16 @@
+Earlier hook, unchanged, on tester 1's 160 cases (drafts/guard/cases-breaker.jsonl, SHA-256 d0c923d58c8c)
+Run on 2026-12-04 to recover this evidence; the first run's output was shown on screen and not saved.
+Hook files: prepush_scan.py 10ce545f12bc, pre-push 4ee3713619b6, pii.toml 0cbf808b7617 (equal to sources/earlier-hook).
+Each case was written to a throwaway Git repository and pushed through the hook; exit code non-zero = FAIL.
+The script that ran it needed the session folder layout and was removed with the other scripts that cannot run here.
+
+Raw output: (requirement section, expected, hook right?) count
+('A', 'FAIL', False) 34
+('A', 'FAIL', True) 26
+('B', 'FAIL', False) 8
+('B', 'FAIL', True) 22
+('C', 'ok', False) 13
+('C', 'ok', True) 57
+
+Summary: must FAIL 48 of 90 caught (owner's data 26 of 60; secrets and others' data 22 of 30); must pass 57 of 70.
+Same numbers as the first run reported in the session.
