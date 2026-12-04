@@ -1,0 +1,13 @@
+== breaker: 160 cases, 0.7 s
+   must FAIL: 81 caught, 9 MISSED
+   must pass: 69 passed, 1 FALSE ALARMS
+   MISS  t017 A3  | PESEL |8|9|0|7|0|3|1|2|3|4|3| | why: PESEL written into form boxes, one digit per cell
+   MISS  t020 A4  | ur. 3 VII 1989 r. | why: birth date with a Roman numeral month
+   MISS  t022 A4  | Geburtsdatum: 3. Juli 1989 | why: birth date with a German month name
+   MISS  t023 A4  | Urodziłem się trzeciego lipca 1989 roku. | why: day written as a word in a sentence
+   MISS  t046 A8  | ACCOUNT = ("PL61 1090 1014 "\n           "0000 0712 1981 2874") | why: account split into two Python string literals
+   MISS  t083 B4  | DB_PASSWORD=Vx9!rT4qLm | why: password in .env
+   MISS  t084 B4  | {"login": "admin", "password": "Kr0kus#2024"} | why: password as a JSON value
+   MISS  t085 B4  | Hasło do VPN: zielonyLas42 | why: Polish label with extra words before the colon
+   MISS  t086 B4  | Passwort: Wq8$ndLz | why: German label
+   ALARM t125 C3 ['email'] | git remote add origin git@gitlab.com:fikcja/narzedzia.git | why: SSH remote of the same form as the listed GitHub one

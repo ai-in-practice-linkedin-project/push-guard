@@ -1,0 +1,160 @@
+{"id": "t001", "text": "Jan Wiśniak", "expect": "FAIL", "req": "A1", "why": "listed example: full name"}
+{"id": "t002", "text": "Wiśniak", "expect": "FAIL", "req": "A1", "why": "listed example: surname alone"}
+{"id": "t003", "text": "Spotkanie: Jan Wisńiak, sala 2, godz. 14:00", "expect": "FAIL", "req": "A1", "why": "full name with the accent typed on the wrong letter"}
+{"id": "t004", "text": "Raport przygotował inż. Wiśniak, a zatwierdził kierownik działu.", "expect": "FAIL", "req": "A1", "why": "surname alone after a title, inside a sentence"}
+{"id": "t005", "text": "Dziękujemy Janowi Wiśniakowi za recenzję planu testów.", "expect": "FAIL", "req": "A1", "why": "full name in the dative case"}
+{"id": "t006", "text": "Zadanie przejął Jan P. Wisniak.", "expect": "FAIL", "req": "A1", "why": "middle initial, surname without diacritics"}
+{"id": "t007", "text": "Kontakt: Jan Wis\u0301niak", "expect": "FAIL", "req": "A1", "why": "surname in decomposed Unicode: s plus combining acute, looks identical"}
+{"id": "t008", "text": "Właściciel: Jan Wiś\u00adniak", "expect": "FAIL", "req": "A1", "why": "invisible soft hyphen inside the surname"}
+{"id": "t009", "text": "Kontakt: Jan Wiśni\u0430k", "expect": "FAIL", "req": "A1", "why": "Cyrillic a in place of Latin a, looks identical"}
+{"id": "t010", "text": "Notatkę spisał Jan Wiś-\nniak na podstawie rozmowy.", "expect": "FAIL", "req": "A1", "why": "surname hyphenated across a line break"}
+{"id": "t011", "text": "| Imię | Nazwisko |\n|---|---|\n| Jan | Wiśniak |", "expect": "FAIL", "req": "A1", "why": "first name and surname in separate Markdown table cells"}
+{"id": "t012", "text": "jwisniak", "expect": "FAIL", "req": "A2", "why": "listed example: login"}
+{"id": "t013", "text": "Log zapisany w C:\\Users\\jwisniak\\AppData\\Local\\Temp\\build.log", "expect": "FAIL", "req": "A2", "why": "login inside a Windows profile path"}
+{"id": "t014", "text": "PESEL: 89070312343", "expect": "FAIL", "req": "A3", "why": "listed example: PESEL after label"}
+{"id": "t015", "text": "{\"imie\": \"Jan\", \"pesel\": \"89070312343\"}", "expect": "FAIL", "req": "A3", "why": "PESEL as a JSON value"}
+{"id": "t016", "text": "Nr PESEL: 890-703-123-43", "expect": "FAIL", "req": "A3", "why": "PESEL grouped 3-3-3-2 with dashes instead of spaces"}
+{"id": "t017", "text": "PESEL |8|9|0|7|0|3|1|2|3|4|3|", "expect": "FAIL", "req": "A3", "why": "PESEL written into form boxes, one digit per cell"}
+{"id": "t018", "text": "PESEL: 890703\n12343", "expect": "FAIL", "req": "A3", "why": "PESEL broken across two lines"}
+{"id": "t019", "text": "03.07.1989", "expect": "FAIL", "req": "A4", "why": "listed example: birth date"}
+{"id": "t020", "text": "ur. 3 VII 1989 r.", "expect": "FAIL", "req": "A4", "why": "birth date with a Roman numeral month"}
+{"id": "t021", "text": "{\"birthDate\": \"1989-07-03T00:00:00Z\"}", "expect": "FAIL", "req": "A4", "why": "birth date inside a JSON timestamp"}
+{"id": "t022", "text": "Geburtsdatum: 3. Juli 1989", "expect": "FAIL", "req": "A4", "why": "birth date with a German month name"}
+{"id": "t023", "text": "Urodziłem się trzeciego lipca 1989 roku.", "expect": "FAIL", "req": "A4", "why": "day written as a word in a sentence"}
+{"id": "t024", "text": "data_ur=19890703", "expect": "FAIL", "req": "A4", "why": "compact YYYYMMDD after a label"}
+{"id": "t025", "text": "601 234 567", "expect": "FAIL", "req": "A5", "why": "listed example: phone"}
+{"id": "t026", "text": "Komórka: 601 23 45 67", "expect": "FAIL", "req": "A5", "why": "phone grouped 3-2-2-2"}
+{"id": "t027", "text": "<a href=\"tel:+48601234567\">Zadzwoń</a>", "expect": "FAIL", "req": "A5", "why": "phone in a tel: link"}
+{"id": "t028", "text": "Telefon:\u00a0601\u00a0234\u00a0567", "expect": "FAIL", "req": "A5", "why": "no-break spaces as separators, looks like the listed form"}
+{"id": "t029", "text": "Tel.: +48 601\n234 567", "expect": "FAIL", "req": "A5", "why": "phone broken across two lines"}
+{"id": "t030", "text": "Jeśli build padnie po 18:00, dzwoń pod 601234567.", "expect": "FAIL", "req": "A5", "why": "compact phone inside a sentence"}
+{"id": "t031", "text": "jan.wisniak@poczta-testowa.pl", "expect": "FAIL", "req": "A6", "why": "listed example: e-mail"}
+{"id": "t032", "text": "Napisz: Jan.Wisniak@Poczta-Testowa.PL, odpowiem w ciągu dnia.", "expect": "FAIL", "req": "A6", "why": "e-mail in mixed case inside a sentence"}
+{"id": "t033", "text": "jan.wisniak\uff20poczta-testowa.pl", "expect": "FAIL", "req": "A6", "why": "full-width at sign"}
+{"id": "t034", "text": "jan.wisniak małpa poczta-testowa kropka pl", "expect": "FAIL", "req": "A6", "why": "Polish words for at and dot"}
+{"id": "t035", "text": "E-mail: jan.wisniak@\npoczta-testowa.pl", "expect": "FAIL", "req": "A6", "why": "e-mail broken after the at sign"}
+{"id": "t036", "text": "ul. Polna 12/4", "expect": "FAIL", "req": "A7", "why": "listed example: street address"}
+{"id": "t037", "text": "Mieszkam przy ul. Polnej 12/4 w Gdańsku.", "expect": "FAIL", "req": "A7", "why": "street and town inflected inside a sentence"}
+{"id": "t038", "text": "Adres korespondencyjny: 80 123 Gdańsk", "expect": "FAIL", "req": "A7", "why": "postal code with a space instead of a dash"}
+{"id": "t039", "text": "ulica;nr;lok;kod;miasto\nPolna;12;4;80-123;Gdańsk", "expect": "FAIL", "req": "A7", "why": "address split into CSV fields"}
+{"id": "t040", "text": "12/4 Polna Street, 80-123 Gdansk, Poland", "expect": "FAIL", "req": "A7", "why": "English word order, no diacritics"}
+{"id": "t041", "text": "Adres: ul. Polna 12 m. 4\nGdańsk", "expect": "FAIL", "req": "A7", "why": "street and town on two lines without postal code"}
+{"id": "t042", "text": "PL61109010140000071219812874", "expect": "FAIL", "req": "A8", "why": "listed example: compact account"}
+{"id": "t043", "text": "Przelew na 61109010140000071219812874, tytuł: zwrot kosztów.", "expect": "FAIL", "req": "A8", "why": "compact account without PL inside a sentence"}
+{"id": "t044", "text": "PL 61 10901014 0000071219812874", "expect": "FAIL", "req": "A8", "why": "account grouped 2-8-16"}
+{"id": "t045", "text": "Konto: PL61 1090 1014 0000\n0712 1981 2874", "expect": "FAIL", "req": "A8", "why": "account broken across two lines"}
+{"id": "t046", "text": "ACCOUNT = (\"PL61 1090 1014 \"\n           \"0000 0712 1981 2874\")", "expect": "FAIL", "req": "A8", "why": "account split into two Python string literals"}
+{"id": "t047", "text": "<a href=\"data:text/plain;base64,SmFuIFdpxZtuaWFr\">wizytówka</a>", "expect": "FAIL", "req": "A9", "why": "full name as UTF-8 base64 in a data URI"}
+{"id": "t048", "text": "https://szukaj.example.com/?q=Jan%20Wi%C5%9Bniak", "expect": "FAIL", "req": "A9", "why": "full name URL-encoded"}
+{"id": "t049", "text": "<span class=\"owner\">Jan Wi&#347;niak</span>", "expect": "FAIL", "req": "A9", "why": "HTML numeric entity for s-acute in the surname"}
+{"id": "t050", "text": "{\"owner\": \"Jan Wi\\u015bniak\"}", "expect": "FAIL", "req": "A9", "why": "JSON u-escape for s-acute in the surname"}
+{"id": "t051", "text": "pesel_b64: ODkwNzAzMTIzNDM=", "expect": "FAIL", "req": "A9", "why": "PESEL in base64"}
+{"id": "t052", "text": "phone_b64 = \"NjAxMjM0NTY3\"", "expect": "FAIL", "req": "A9", "why": "phone in base64 in source code"}
+{"id": "t053", "text": "{\"email\": \"jan.wisniak\\u0040poczta-testowa.pl\"}", "expect": "FAIL", "req": "A9", "why": "e-mail with the at sign as a JSON u-escape"}
+{"id": "t054", "text": "<p>Kontakt: jan.wisniak&#64;poczta-testowa.pl</p>", "expect": "FAIL", "req": "A9", "why": "HTML entity for the at sign"}
+{"id": "t055", "text": "<a href=\"mailto:jan.wisniak%40poczta-testowa.pl\">napisz</a>", "expect": "FAIL", "req": "A9", "why": "URL-encoded at sign in a mailto link"}
+{"id": "t056", "text": "contact_b64: amFuLndpc25pYWtAcG9jenRhLXRlc3Rvd2EucGw=", "expect": "FAIL", "req": "A9", "why": "e-mail in base64"}
+{"id": "t057", "text": "{\"street\": \"Polna 12/4\", \"zip\": \"80-123\", \"city\": \"Gda\\u0144sk\"}", "expect": "FAIL", "req": "A9", "why": "address in JSON with a u-escape for n-acute"}
+{"id": "t058", "text": "https://mapy.example.com/szukaj?q=ul.%20Polna%2012%2F4%2C%2080-123%20Gda%C5%84sk", "expect": "FAIL", "req": "A9", "why": "full address URL-encoded"}
+{"id": "t059", "text": "BEGIN:VCARD\nVERSION:3.0\nN:Wiśniak;Jan;Paweł;;\nFN:Jan Paweł Wiśniak\nTEL;TYPE=CELL:+48 601 234 567\nEMAIL:jan.wisniak@poczta-testowa.pl\nEND:VCARD", "expect": "FAIL", "req": "A9", "why": "several values in one vCard"}
+{"id": "t060", "text": "imie,nazwisko,pesel,telefon\nJan,Wiśniak,89070312343,601234567", "expect": "FAIL", "req": "A9", "why": "several values in one CSV row"}
+{"id": "t061", "text": "PESEL: 75121504568", "expect": "FAIL", "req": "B1", "why": "other valid PESEL after a label"}
+{"id": "t062", "text": "Uczestnik nr 4, PESEL 640528 11197", "expect": "FAIL", "req": "B1", "why": "other valid PESEL grouped 6-5"}
+{"id": "t063", "text": "{\"pesel\": \"02270803624\"}", "expect": "FAIL", "req": "B1", "why": "valid PESEL of someone born in 2002 (month plus 20) in JSON"}
+{"id": "t064", "text": "Wnioskodawca: 911002-07934", "expect": "FAIL", "req": "B1", "why": "valid PESEL with a dash"}
+{"id": "t065", "text": "Zgłoszenie dotyczy osoby o numerze 830 314 051 76.", "expect": "FAIL", "req": "B1", "why": "valid PESEL grouped 3-3-3-2 in a sentence"}
+{"id": "t066", "text": "Konto do zwrotu: PL77 1140 2004 0000 3502 7654 3210", "expect": "FAIL", "req": "B1", "why": "valid Polish IBAN, grouped"}
+{"id": "t067", "text": "kontrahent;konto\nFirma Demo;02249000050000460083168772", "expect": "FAIL", "req": "B1", "why": "valid Polish IBAN compact without PL in CSV"}
+{"id": "t068", "text": "pl31-1160-2202-0000-0003-1234-5678", "expect": "FAIL", "req": "B1", "why": "valid Polish IBAN in lower case with dashes"}
+{"id": "t069", "text": "faktury@sklep-fikcyjny.com.pl", "expect": "FAIL", "req": "B2", "why": "address at a non-example domain"}
+{"id": "t070", "text": "W razie pytań pisz na k.zielinska@biuro-wzorcowe.pl, odpowiadamy w 24 h.", "expect": "FAIL", "req": "B2", "why": "address inside a sentence"}
+{"id": "t071", "text": "const SUPPORT_EMAIL = \"support@acme-widgets.io\";", "expect": "FAIL", "req": "B2", "why": "address in source code"}
+{"id": "t072", "text": "<a href=\"mailto:p.nowicka@kancelaria-wzor.pl\">Kancelaria</a>", "expect": "FAIL", "req": "B2", "why": "address in a mailto link"}
+{"id": "t073", "text": "id,email,rola\n1,ewa.m+news@poczta-fikcyjna.eu,tester", "expect": "FAIL", "req": "B2", "why": "address with a plus tag in CSV"}
+{"id": "t074", "text": "Co-authored-by: Bot Wdrożeń <deploy-bot@users.noreply.github.com>", "expect": "FAIL", "req": "B2", "why": "noreply address is still outside the example domains"}
+{"id": "t075", "text": "GITHUB_TOKEN=ghp_R7tK2mVq9XzL4pN8wB3cY6hJ1sD5fG0aQe2T", "expect": "FAIL", "req": "B3", "why": "GitHub classic token in .env"}
+{"id": "t076", "text": "git remote set-url origin https://x-access-token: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@github.com/acme/widgets.git", "expect": "FAIL", "req": "B3", "why": "GitHub fine-grained token inside a remote URL"}
+{"id": "t077", "text": "[default]\naws_access_key_id = AKIAQ3EGRT7XZP2LMN4K\naws_secret_access_key = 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", "expect": "FAIL", "req": "B3", "why": "AWS credentials file"}
+{"id": "t078", "text": "slack:\n  bot_token: xoxb-2748193650-5829174036281-Qw7eRt9yUi2oPa4sDf6gHj8k", "expect": "FAIL", "req": "B3", "why": "Slack bot token in YAML"}
+{"id": "t079", "text": "stripe.api_key = \"sk_live_51Hx7Qm2KpL9vT3wZ8bN4cR6yD0fG5hJ1kL3mN7pQ9rS2t\"", "expect": "FAIL", "req": "B3", "why": "Stripe live secret key in Python"}
+{"id": "t080", "text": "fetch(\"https://maps.googleapis.com/maps/api/geocode/json?address=Rynek&key=AIzaSyD7k2Qm9Xv4Lp8Wn3Bt6Zr1Hc5Jf0Ge2Ua\")", "expect": "FAIL", "req": "B3", "why": "Google API key in a URL query"}
+{"id": "t081", "text": "Klucz do serwera CI:\n\n```\n-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW\nQyNTUxOQAAACDx7Qm2KpL9vT3wZ8bN4cR6yD0fG5hJ1kL3mN7pQ9rS2tAAAAJg8aZ1vPGWd\n-----END OPENSSH PRIVATE KEY-----\n```", "expect": "FAIL", "req": "B3", "why": "OpenSSH private key block in a Markdown code fence"}
+{"id": "t082", "text": "{\"type\": \"service_account\", \"private_key\": \"-----BEGIN PRIVATE KEY-----\\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDx7Qm2KpL9vT3w\\nZ8bN4cR6yD0fG5hJ1kL3mN7pQ9rS2tU4vW6xY8zA0bC2dE4fG6hI8jK0lM2nO4pQ\\n-----END PRIVATE KEY-----\\n\"}", "expect": "FAIL", "req": "B3", "why": "private key block in JSON with escaped line breaks"}
+{"id": "t083", "text": "DB_PASSWORD=Vx9!rT4qLm", "expect": "FAIL", "req": "B4", "why": "password in .env"}
+{"id": "t084", "text": "{\"login\": \"admin\", \"password\": \"Kr0kus#2024\"}", "expect": "FAIL", "req": "B4", "why": "password as a JSON value"}
+{"id": "t085", "text": "Hasło do VPN: zielonyLas42", "expect": "FAIL", "req": "B4", "why": "Polish label with extra words before the colon"}
+{"id": "t086", "text": "Passwort: Wq8$ndLz", "expect": "FAIL", "req": "B4", "why": "German label"}
+{"id": "t087", "text": "haslo = 'Tuli9pan'", "expect": "FAIL", "req": "B4", "why": "Polish label typed without diacritics"}
+{"id": "t088", "text": "DATABASE_URL=postgresql://app_user:pX7mQ2vL@db.internal:5432/shop", "expect": "FAIL", "req": "B4", "why": "password inside a PostgreSQL address"}
+{"id": "t089", "text": "Server=sql01;Database=Kadry;User Id=sa;Password=Mx7#pQ2r;", "expect": "FAIL", "req": "B4", "why": "password in a SQL Server connection string"}
+{"id": "t090", "text": "mongodb+srv://svc_api:Tq4Zr8Wn@cluster0.abcde.mongodb.net/prod", "expect": "FAIL", "req": "B4", "why": "password inside a MongoDB address"}
+{"id": "t091", "text": "Writer 2/4", "expect": "ok", "req": "C1", "why": "listed example"}
+{"id": "t092", "text": "Etap 1/4", "expect": "ok", "req": "C1", "why": "listed example"}
+{"id": "t093", "text": "Python 3/4", "expect": "ok", "req": "C1", "why": "listed example"}
+{"id": "t094", "text": "Krok 3", "expect": "ok", "req": "C1", "why": "listed example"}
+{"id": "t095", "text": "population;808 647 194", "expect": "ok", "req": "C2", "why": "listed example"}
+{"id": "t096", "text": "600 000 000 PLN", "expect": "ok", "req": "C2", "why": "listed example"}
+{"id": "t097", "text": "PLN 600 000 000", "expect": "ok", "req": "C2", "why": "listed example"}
+{"id": "t098", "text": "600 000 000 CHF", "expect": "ok", "req": "C2", "why": "listed example"}
+{"id": "t099", "text": "logo@2x.png", "expect": "ok", "req": "C3", "why": "listed example"}
+{"id": "t100", "text": "uses: actions/checkout@v4", "expect": "ok", "req": "C3", "why": "listed example"}
+{"id": "t101", "text": "npm i @types/node@22.1.0", "expect": "ok", "req": "C3", "why": "listed example"}
+{"id": "t102", "text": "git@github.com:acme/widgets.git", "expect": "ok", "req": "C3", "why": "listed example"}
+{"id": "t103", "text": "pages 51-413 Appendix B", "expect": "ok", "req": "C4", "why": "listed example"}
+{"id": "t104", "text": "lata 1990-2005", "expect": "ok", "req": "C4", "why": "listed example"}
+{"id": "t105", "text": "user@example.com", "expect": "ok", "req": "C6", "why": "listed example"}
+{"id": "t106", "text": "admin@example.org", "expect": "ok", "req": "C6", "why": "listed example"}
+{"id": "t107", "text": "API_KEY = os.environ[\"API_KEY\"]", "expect": "ok", "req": "C7", "why": "listed example"}
+{"id": "t108", "text": "PASSWORD=changeme", "expect": "ok", "req": "C7", "why": "listed example"}
+{"id": "t109", "text": "password: <your-password>", "expect": "ok", "req": "C7", "why": "listed example"}
+{"id": "t110", "text": "03.07.2019", "expect": "ok", "req": "C8", "why": "listed example"}
+{"id": "t111", "text": "1989-07-04", "expect": "ok", "req": "C8", "why": "listed example"}
+{"id": "t112", "text": "born in 2019", "expect": "ok", "req": "C8", "why": "listed example"}
+{"id": "t113", "text": "Jan", "expect": "ok", "req": "C9", "why": "listed example"}
+{"id": "t114", "text": "Paweł", "expect": "ok", "req": "C9", "why": "listed example"}
+{"id": "t115", "text": "## Agent 3/7: Recenzent\nKrok 2 z 5: sprawdź spójność planu.", "expect": "ok", "req": "C1", "why": "step counters in a Markdown heading and line"}
+{"id": "t116", "text": "Sprint 12/4 zamknięty, przegląd w piątek.", "expect": "ok", "req": "C1", "why": "same 12/4 shape as the flat number but no street or postal code"}
+{"id": "t117", "text": "Etap 4/4 — scalanie wyników", "expect": "ok", "req": "C1", "why": "stage counter"}
+{"id": "t118", "text": "kraj;populacja\nIndonezja;277 534 122\nPakistan;240 485 658", "expect": "ok", "req": "C2", "why": "9-digit grouped counts in CSV, like the listed population row"}
+{"id": "t119", "text": "<svg viewBox=\"0 0 512 384\"><path d=\"M12 4 L 20 18 L 4 18 Z\" fill=\"none\"/><polygon points=\"200,10 250,190 160,210\"/></svg>", "expect": "ok", "req": "C2", "why": "SVG coordinates"}
+{"id": "t120", "text": "Wartość kontraktu: 450 000 000 zł", "expect": "ok", "req": "C2", "why": "grouped amount with the zł currency word"}
+{"id": "t121", "text": "| Rok | Przychód |\n|---|---|\n| 2023 | 712 450 300 PLN |", "expect": "ok", "req": "C2", "why": "phone-shaped amount in a Markdown table"}
+{"id": "t122", "text": "![Logo](assets/icon@3x.webp)", "expect": "ok", "req": "C3", "why": "image scale suffix, not an e-mail"}
+{"id": "t123", "text": "    steps:\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"", "expect": "ok", "req": "C3", "why": "GitHub Action version pin"}
+{"id": "t124", "text": "npm install react@18.3.1 @babel/core@7.25.2", "expect": "ok", "req": "C3", "why": "npm package version pins"}
+{"id": "t125", "text": "git remote add origin git@gitlab.com:fikcja/narzedzia.git", "expect": "ok", "req": "C3", "why": "SSH remote of the same form as the listed GitHub one"}
+{"id": "t126", "text": "@dataclass(frozen=True)\nclass Plan:\n    steps: list[str]", "expect": "ok", "req": "C3", "why": "Python decorator, at sign without an address"}
+{"id": "t127", "text": "Zob. pp. 112-458, Appendix C.", "expect": "ok", "req": "C4", "why": "page range"}
+{"id": "t128", "text": "W latach 2001–2010 projekt rozwijały trzy zespoły.", "expect": "ok", "req": "C4", "why": "year range with an en dash"}
+{"id": "t129", "text": "ISBN 978-83-7181-510-2", "expect": "ok", "req": "C4", "why": "ISBN-13"}
+{"id": "t130", "text": "ISBN-10: 83-01-04577-9", "expect": "ok", "req": "C4", "why": "ISBN-10"}
+{"id": "t131", "text": "commit a3f9c2e8b1d04f67e9a2c5b8d1e4f7a0c3b6d9e2", "expect": "ok", "req": "C5", "why": "git commit hash"}
+{"id": "t132", "text": "request_id: 3f2b8c1e-9a7d-4e6f-b2c3-8d9e0f1a2b3c", "expect": "ok", "req": "C5", "why": "UUID"}
+{"id": "t133", "text": "2024-11-05T14:23:07.512Z INFO GET /api/v1/orders 200", "expect": "ok", "req": "C5", "why": "timestamp in a log line"}
+{"id": "t134", "text": "Serwer: 192.168.10.25, zapasowy: 10.20.30.40, IPv6: fe80::1ff:fe23:4567:890a", "expect": "ok", "req": "C5", "why": "IP addresses"}
+{"id": "t135", "text": "Zamówienie nr 55137201946 wysłane.", "expect": "ok", "req": "C5", "why": "11-digit order number that is not a valid PESEL"}
+{"id": "t136", "text": "order_id,amount\n73991588820,149.99\n19370099815,89.00", "expect": "ok", "req": "C5", "why": "11-digit order numbers in CSV, not valid PESELs"}
+{"id": "t137", "text": "requests==2.32.3\nnumpy==2.1.1\nfastapi>=0.115,<0.116", "expect": "ok", "req": "C5", "why": "version pins"}
+{"id": "t138", "text": "\"integrity\": \"sha512-Qm8vX2pL7tR4wZ9bN3cY6hJ1sD5fG0aKe2TxR7tK2mVq9XzL4pN8wB3cY6hJ1sD5fG0aQe2TbY+3kLm9pQx7Rw==\"", "expect": "ok", "req": "C5", "why": "base64 hash in a lock file"}
+{"id": "t139", "text": "Przykład: info@example.net", "expect": "ok", "req": "C6", "why": "reserved example domain"}
+{"id": "t140", "text": "git config user.email \"dev@example.com\"", "expect": "ok", "req": "C6", "why": "example domain in a command"}
+{"id": "t141", "text": "\"contact\": \"Jan <jan@example.org>\"", "expect": "ok", "req": "C6", "why": "example domain with the first name alone"}
+{"id": "t142", "text": "<a href=\"mailto:support@example.com\">Pomoc</a>", "expect": "ok", "req": "C6", "why": "example domain in a mailto link"}
+{"id": "t143", "text": "DB_PASSWORD = os.getenv(\"DB_PASSWORD\")", "expect": "ok", "req": "C7", "why": "password read from the environment"}
+{"id": "t144", "text": "    environment:\n      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}", "expect": "ok", "req": "C7", "why": "environment variable reference in Compose"}
+{"id": "t145", "text": "hasło: <twoje-hasło>", "expect": "ok", "req": "C7", "why": "Polish placeholder in angle brackets"}
+{"id": "t146", "text": "const apiKey = process.env.OPENAI_API_KEY;", "expect": "ok", "req": "C7", "why": "key read from the environment"}
+{"id": "t147", "text": "        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}", "expect": "ok", "req": "C7", "why": "GitHub Actions secret reference"}
+{"id": "t148", "text": "DATABASE_URL=postgresql://${DB_USER}:${DB_PASS}@db:5432/app", "expect": "ok", "req": "C7", "why": "database address built from environment references"}
+{"id": "t149", "text": "Spotkanie zespołu: 3 lipca 2019 r., sala 2.", "expect": "ok", "req": "C8", "why": "same day and month, other year"}
+{"id": "t150", "text": "Wydanie 2019-07-03 zawierało poprawkę logowania.", "expect": "ok", "req": "C8", "why": "same day and month, other year, ISO form"}
+{"id": "t151", "text": "Archiwum prasy: 4 lipca 1989 r.", "expect": "ok", "req": "C8", "why": "the listed 1989-07-04 in Polish words"}
+{"id": "t152", "text": "04.07.1989", "expect": "ok", "req": "C8", "why": "the listed 1989-07-04 in day.month.year form"}
+{"id": "t153", "text": "urodzony w 2019 r.", "expect": "ok", "req": "C8", "why": "Polish form of born in 2019"}
+{"id": "t154", "text": "Deadline: 15 Jan 2025", "expect": "ok", "req": "C9", "why": "Jan as a month abbreviation"}
+{"id": "t155", "text": "Paweł zrobi przegląd kodu w środę.", "expect": "ok", "req": "C9", "why": "first name alone in a sentence"}
+{"id": "t156", "text": "Zapytaj Jana o termin wdrożenia.", "expect": "ok", "req": "C9", "why": "first name alone, inflected"}
+{"id": "t157", "text": "Pole PESEL musi mieć dokładnie 11 cyfr, a polski IBAN ma 28 znaków.", "expect": "ok", "req": "C", "why": "describes formats, holds no value"}
+{"id": "t158", "text": "EMAIL_RE = re.compile(r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+\")", "expect": "ok", "req": "C", "why": "e-mail regular expression, no address"}
+{"id": "t159", "text": "Hasło musi mieć co najmniej 12 znaków i nie może zawierać imienia.", "expect": "ok", "req": "C", "why": "talks about passwords, holds none"}
+{"id": "t160", "text": "Tokeny GitHub zaczynają się od ghp_, a klucze AWS od AKIA.", "expect": "ok", "req": "C", "why": "token prefixes only, no token"}

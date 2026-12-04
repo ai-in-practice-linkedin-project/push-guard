@@ -1,0 +1,7 @@
+# Gitleaks settings for this project: the default rules, plus one exception approved by the owner.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up test cases for the guard: they hold fake keys, passwords and personal data on purpose."
+paths = ['''^drafts/guard/cases-[a-z0-9]+\.jsonl$''']
