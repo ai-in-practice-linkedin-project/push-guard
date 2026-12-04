@@ -1,0 +1,7 @@
+Guard 29153e15 (v5), run on 2026-12-04: made-up addresses of another person, only the domain ending differs.
+
+FAIL ['email']  Kontakt: anna.nowak@firma-testowa.pl
+FAIL ['email']  Kontakt: anna.nowak@firma-testowa.com
+ok   []         Kontakt: anna.nowak@firma-testowa.md
+ok   []         Kontakt: anna.nowak@firma-testowa.py
+ok   []         Kontakt: anna.nowak@firma-testowa.zip

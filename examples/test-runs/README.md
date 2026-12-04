@@ -16,6 +16,11 @@ of the SHA-256 of `drafts/guard/proto/guard.py` as stored in Git (LF line ending
 | `07-real-files-before-password-fix.txt` | before `d1be0f50` | copies of the owner's repositories | real files, made-up profile | counts only, no values |
 | `08-real-files-guard-v4.txt` | `d1be0f50` | the same copies | real files, made-up profile | counts only, no values |
 | `09-tester3-single-run-guard-v4.txt` | `d1be0f50` | `cases-breaker3.jsonl`, 250 cases | third independent AI tester | single run, code unchanged |
+| `10-causes-before-guard-v5.txt` | `d1be0f50` | five missed cases of tester 3 with their twins; a crash probe | author of v5 | the twin is caught, the miss is not |
+| `11-guard-v5-all-sets.txt` | `29153e15` | all sets, `variants.py`, `escapes.py` | as above; `escapes.py` by the author of v5 | tuned and generated sets: not independent |
+| `12-escape-variants-on-guard-v4.txt` | `d1be0f50` | `escapes.py` | author of v5 | shows the new variants did fail before the fix |
+| `13-real-files-guard-v4-and-v5.txt` | `d1be0f50`, `29153e15` | copies of the owner's repositories | real files, made-up profile | `compare_versions.py`; counts only |
+| `14-email-file-endings-gap-guard-v5.txt` | `29153e15` | five made-up addresses that differ only in the domain ending | author of v5, checking a report | `.pl` and `.com` are caught; `.md`, `.py` and `.zip` pass |
 
 The scripts that produced files 00 to 03 for the earlier hook ran only in the session folder layout. They were
 removed from the working tree and stay in Git history (commits `f34ac99` and `bd38340`).

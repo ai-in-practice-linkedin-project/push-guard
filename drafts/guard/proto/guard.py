@@ -1,7 +1,7 @@
 """Prototype text check of the push guard. Returns kinds of findings, never values.
 
-Layer 1, the owner's known values: the text is decoded (HTML entities, \\u escapes, URL encoding, base64, tags
-removed), folded (case, Polish marks, invisible characters, look-alike Cyrillic letters) and compared with the
+Layer 1, the owner's known values: the text is decoded (HTML entities, escapes of source code, CSS and LaTeX,
+right-to-left override, URL encoding, base64, tags removed), folded (case, Polish marks, invisible characters, look-alike Cyrillic letters) and compared with the
 profile. Digits are compared group by group, whatever the separators; dates also with month words.
 Layer 2, other people's data and secrets by type: PESEL and IBAN with checksums, e-mail addresses, labelled
 passwords, passwords in addresses, private keys. Gitleaks' default rules run beside this, outside this module.
@@ -37,6 +37,91 @@ CAMEL = re.compile(r"([a-ząćęłńóśźż0-9])([A-ZĄĆĘŁŃÓŚŹŻ])")  # 
 QP = re.compile(r"=[0-9A-F]{2}|=\r?\n")
 RTF_BYTES = re.compile(r"(?:\\'[0-9a-fA-F]{2})+")
 RTF_UNICODE = re.compile(r"\\u(-?\d{1,5}) ?\??")
+# Escapes in source code and typesetting, by their published syntax.
+WIDE_ESCAPE = re.compile(r"\\(?:u\{([0-9a-fA-F]+)\}|U([0-9a-fA-F]{8})|N\{([A-Za-z0-9 \-]{2,90})\})")  # JavaScript, Python
+BYTE_RUN = re.compile(r"(?:\\x[0-9a-fA-F]{2}|\\[0-7]{1,3})+")  # Python and JavaScript \xHH and octal
+BYTE = re.compile(r"\\(?:x([0-9a-fA-F]{2})|([0-7]{1,3}))")
+CSS_ESCAPE = re.compile(r"\\([0-9a-fA-F]{1,6})(?:\r\n|[ \t\r\n\f])?")  # CSS Syntax 3: one space after it belongs to it
+TEX_ACCENT = re.compile(r"\\(?:[`'^\"~=.][ \t]*(?:\{[ \t]*\\?([A-Za-z])[ \t]*\}|\\?([A-Za-z]))"  # \'{s}, \'s, \'\i
+                        r"|[Hckbdruvt](?:\{[ \t]*\\?([A-Za-z]{1,2})[ \t]*\}|[ \t]+([A-Za-z])))")  # \v{s}, \c c
+TEX_LETTER = re.compile(r"\\(ss|ae|AE|oe|OE|aa|AA|[lLoOij])(?![A-Za-z])(?:\{\}|[ \t]+)?")  # \l{}, \o
+TEX_BRACED = re.compile(r"\{([A-Za-z])\}")
+# Unicode UAX #9: after a right-to-left override, text is shown backwards until U+202C or the end of the paragraph.
+OVERRIDE = re.compile("\u202e([^\u202c\n\u2029]*)\u202c?")
+
+
+def paired(text: str) -> str:
+    """\\ud83d\\ude00 are the two halves of one character; a half alone becomes U+FFFD."""
+    return text.encode("utf-16-le", "surrogatepass").decode("utf-16-le", "replace")
+
+
+def wide_character(match) -> str:
+    braced, long, name = match.groups()
+    try:
+        return unicodedata.lookup(name) if name else chr(int(braced or long, 16))
+    except (KeyError, ValueError, OverflowError):
+        return match[0]
+
+
+def control_only(text: str) -> bool:
+    """Control characters carry no data: sequences such as \\b or \\1 in code and paths are left as they are."""
+    return all(unicodedata.category(c) == "Cc" for c in text)
+
+
+def css_character(match) -> str:
+    number = int(match[1], 16)
+    if not 0 < number <= 0x10FFFF or 0xD800 <= number <= 0xDFFF:
+        return "\ufffd"
+    return match[0] if control_only(chr(number)) else chr(number)
+
+
+def from_byte_escapes(text: str):
+    """\\xc5\\x9b is two bytes of one letter in a bytes literal and two characters in a string: runs that form
+    valid UTF-8 (or Windows-1250) are read as bytes, the others character by character."""
+    def read(encoding):
+        def one(match):
+            values = [int(h, 16) if h else int(o, 8) for h, o in BYTE.findall(match[0])]
+            if max(values) < 256:
+                try:
+                    return bytes(values).decode(encoding)
+                except UnicodeDecodeError:
+                    pass
+            characters = "".join(map(chr, values))
+            return match[0] if control_only(characters) else characters
+        return one
+
+    for encoding in ("utf-8", "cp1250"):
+        yield BYTE_RUN.sub(read(encoding), text)
+
+
+def from_tex(text: str) -> str:
+    plain = TEX_ACCENT.sub(lambda m: next(g for g in m.groups() if g), text)
+    plain = TEX_LETTER.sub(lambda m: m[1][0] if m[1] in ("aa", "AA") else m[1], plain)
+    return text if plain == text else TEX_BRACED.sub(r"\1", plain)
+
+
+BARRIER = "\n| zz zz zz zz zz zz |\n"  # keeps values of unrelated lines apart
+
+
+def escaped_lines(text: str) -> str:
+    """The lines that hold a backslash, each with three lines around it. The whole text is scanned as it is anyway;
+    decoding all of it again would multiply the forms and the time."""
+    lines = text.split("\n")
+    kept = sorted({j for i, line in enumerate(lines) if "\\" in line for j in range(i - 3, i + 4) if 0 <= j < len(lines)})
+    blocks = []
+    for n, j in enumerate(kept):
+        if not n or j != kept[n - 1] + 1:
+            blocks.append([])
+        blocks[-1].append(lines[j])
+    return BARRIER.join("\n".join(block) for block in blocks)
+
+
+def from_escapes(text: str):
+    part = escaped_lines(text)
+    for reading in (paired(WIDE_ESCAPE.sub(wide_character, part)), CSS_ESCAPE.sub(css_character, part), from_tex(part),
+                    *map(paired, from_byte_escapes(part))):
+        if reading != part:
+            yield reading
 
 
 def from_quoted_printable(text: str):
@@ -85,9 +170,13 @@ def forms(text: str, depth: int = 3) -> list[str]:
     for _ in range(depth):
         new = []
         for item in frontier:
-            candidates = [html.unescape(item), UESC.sub(lambda m: chr(int(m[1], 16)), item), TAGS.sub("", item),
+            candidates = [html.unescape(item), paired(UESC.sub(lambda m: chr(int(m[1], 16)), item)), TAGS.sub("", item),
                           JOINED_LITERALS.sub("", item), CAMEL.sub(r"\1 \2", item), INVISIBLE.sub("", item),
                           JSON_ESCAPE.sub(lambda m: ESCAPED[m[1]], item)]
+            if "\\" in item:
+                candidates += list(from_escapes(item))
+            if "‮" in item:
+                candidates.append(OVERRIDE.sub(lambda m: m[1][::-1], item))
             if "%" in item:
                 candidates.append(urllib.parse.unquote(item))
             if QP.search(item):
