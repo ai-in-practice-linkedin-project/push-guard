@@ -26,3 +26,5 @@ Project created from AI Chat Blueprint 0.4.0.
 - Open: tester 3's 25 misses and one false alarm against guard v4; see `drafts/guard/solution.md`, section 6.
   Of these, the five misses by code escapes and the right-to-left override are fixed in v5, together with a crash
   on an escaped emoji beside quoted-printable; 20 misses and the false alarm stay open (section 7).
+- Open: another person's e-mail passes guard v5 when the domain ends in `.md`, `.py` or `.zip`; all open items for
+  the next round are listed in `drafts/guard/solution.md`, section 8.

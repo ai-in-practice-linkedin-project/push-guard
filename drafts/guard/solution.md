@@ -130,3 +130,18 @@ Result against the pass mark: still `FAIL`. Open from tester 3: 20 misses (value
 tables or formulas; scanning errors; numbers and dates in words; other languages and scripts; an SQL password and a
 bot's no-reply address) and one false alarm (a commit hash holding the phone digits). Not covered by this fix: other
 escape notations and nested direction controls. Proof needs a fourth, fresh tester.
+
+## 8. Open items for the next round of fixes (recorded 2026-12-04)
+
+| Item | State of proof |
+|---|---|
+| Another person's e-mail passes when the domain ends in `.md`, `.py` or `.zip`: these are treated as file names | confirmed: `examples/test-runs/14-email-file-endings-gap-guard-v5.txt` |
+| E-mails in commit author, committer or tagger fields pass the earlier hook | reported by a follow-up session; its test was not saved and has not been repeated |
+| Tester 3: values joined or reversed by code, tables or formulas (v037, v041, v066, v068, v070, v096) | `examples/test-runs/11-guard-v5-all-sets.txt` |
+| Tester 3: scanning errors (v009, v035, v064, v087, v097) | same |
+| Tester 3: numbers and dates in words (v036, v052, v053, v065) | same |
+| Tester 3: other languages and scripts (v016, v047, v048) | same |
+| Tester 3: an SQL password (v148) and a bot's no-reply address (v125); whether the latter must fail is the owner's call | same |
+| False alarm: a commit hash that holds the phone digits (v189) | same |
+
+After the next fixes, only a fresh tester's first run on unchanged code counts as proof.

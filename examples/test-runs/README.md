@@ -18,6 +18,7 @@ of the SHA-256 of `drafts/guard/proto/guard.py` as stored in Git (LF line ending
 | `11-guard-v5-all-sets.txt` | `29153e15` | all sets, `variants.py`, `escapes.py` | as above; `escapes.py` by the author of v5 | tuned and generated sets: not independent |
 | `12-escape-variants-on-guard-v4.txt` | `d1be0f50` | `escapes.py` | author of v5 | shows the new variants did fail before the fix |
 | `13-real-files-guard-v4-and-v5.txt` | `d1be0f50`, `29153e15` | copies of the owner's repositories | real files, made-up profile | `compare_versions.py`; counts only |
+| `14-email-file-endings-gap-guard-v5.txt` | `29153e15` | five made-up addresses that differ only in the domain ending | author of v5, checking a report | `.pl` and `.com` are caught; `.md`, `.py` and `.zip` pass |
 
 In `01-earlier-hook-random-100.txt`, the values of three made-up tokens are replaced so the secret scan needs no
 exception (ADR-0005).
