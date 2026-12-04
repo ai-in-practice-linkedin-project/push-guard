@@ -19,6 +19,7 @@ Each step is one commit, so `git log` shows what changed, which conditions were 
 
 | Step | Version | Test that measured it | Result | Proof? |
 |---|---|---|---|---|
+| Earlier hook | - | its author's own 103 tests | 103 of 103 passed | no, written by its author |
 | Earlier hook, approved by three agents | - | 100 random made-up cases | 47 of 70 leaks stopped, 23 of 30 harmless passed | yes, of its weakness |
 | Requirements by example and pass mark written first | - | - | - | - |
 | Guard v1 | `309cfc38` | tester 1, first run (160 cases) | 81 of 90 caught, 69 of 70 passed | yes |
@@ -103,7 +104,7 @@ agents/                 github-agent
 docs/adr/               decision records
 templates/              SPEC_TEMPLATE.md, VERSION_NOTES.md
 sources/                raw inputs, never edited
-  earlier-hook/         the earlier pre-push hook and the scripts that measured it
+  earlier-hook/         the earlier pre-push hook (the scripts that measured it are in Git history)
 drafts/                 working drafts of the next version
   guard/                requirements.md, solution.md, cases-*.jsonl (made-up test cases)
     proto/              guard.py and its test programs
