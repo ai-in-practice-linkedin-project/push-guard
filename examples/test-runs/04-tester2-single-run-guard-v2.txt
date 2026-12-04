@@ -1,0 +1,6 @@
+== breaker2: 200 cases, 0.8 s
+   must FAIL: 108 caught, 2 MISSED
+   must pass: 89 passed, 1 FALSE ALARMS
+   MISS  u060 A9  | {\rtf1\ansi\ansicpg1250 Jan Wi\'9cniak\par} | why: surname as an RTF Windows-1250 byte escape
+   MISS  u061 A9  | From: biuro@example.com\nSubject: Spotkanie\nMIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8\nConte | why: name in a quoted-printable e-mail body
+   ALARM u173 C ['own-name'] | Tomasz Wiśniakowski przygotował prezentację. | why: different surname that begins with the owner's surname
