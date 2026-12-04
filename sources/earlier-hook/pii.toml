@@ -1,0 +1,74 @@
+# Draft 2 of the personal-data rules for Gitleaks 8.30.1. The default secret rules stay active.
+# \s and \b are ASCII only in RE2 (github.com/google/re2/wiki/Syntax), so \p{Zs} covers non-breaking spaces.
+# PESEL is not here: it needs a checksum, which RE2 cannot compute. scan_pii.py does it.
+title = "secrets and Polish personal data"
+
+[extend]
+useDefault = true
+
+# Polish Post: XX-XXX, spaces allowed next to the dash, town to the right, written in capitals.
+# UPU Poland sheet also prints the code with an en dash.
+[[rules]]
+id = "pii-pl-postal-address"
+description = "Polish postal code followed by a town"
+regex = '''\b\d{2}[\p{Zs}]?[\-\x{2010}-\x{2015}\x{2212}][\p{Zs}]?\d{3}[\s\p{Zs},]{1,4}\p{Lu}\p{L}+'''
+
+[[rules]]
+id = "pii-pl-town-then-code"
+description = "Town followed by a Polish postal code (not the official order)"
+regex = '''\p{Lu}\p{L}{2,}[\s\p{Zs},]{1,4}\d{2}[\-\x{2013}\x{2212}]\d{3}\b'''
+
+[[rules]]
+id = "pii-pl-code-without-dash"
+description = "Five digits followed by a capitalised word (not the official format)"
+regex = '''\b\d{5}[\p{Zs}]{1,2}\p{Lu}\p{L}{2,}'''
+
+# Polish Post: street type, street name, building and flat number. UPU example: Ul. Kręta 15m 10, Pl. ... 2
+[[rules]]
+id = "pii-pl-street"
+description = "Polish street with its type and a number"
+regex = '''(?i)(?:\b(?:ul|pl|al|os)\.|\bulica\b|\baleja\b)[\p{Zs}]*[\p{L}\d][\p{L}\d.\- ]{1,40}?[\s\p{Zs}]{1,2}\d{1,4}(?:[a-z]\b|[\p{Zs}]?m\.?[\p{Zs}]?\d{1,4}|/\d{1,4}|\b)'''
+
+# Polish Post: places without streets use the place name and property number, with no "ul.".
+[[rules]]
+id = "pii-pl-address-without-ul"
+description = "Capitalised name followed by a building and flat number"
+regex = '''\p{Lu}\p{L}{3,}[\p{Zs}]\d{1,4}[a-zA-Z]?(?:/\d{1,4}|[\p{Zs}]?m\.?[\p{Zs}]?\d{1,4})\b'''
+
+[[rules]]
+id = "pii-pl-po-box"
+description = "Polish post office box"
+regex = '''(?i)(?:skr\.[\p{Zs}]?poczt\.|skrytka pocztowa)[\p{Zs}]*(?:nr\.?[\p{Zs}]*)?\d+'''
+
+# Wikipedia, Telephone numbers in Poland: 9 digits, country code 48; UPU prints (+48 22) 338 86 42.
+[[rules]]
+id = "pii-pl-phone-international"
+description = "Polish phone number with country code"
+regex = '''(?:\(\+48(?:[\p{Zs}]\d{2})?\)|\+48|\b0048)(?:[\p{Zs}\-]?\d){7,9}\b'''
+
+[[rules]]
+id = "pii-pl-phone-landline"
+description = "Polish landline written 2-3-2-2"
+regex = '''\b\d{2}[\p{Zs}]\d{3}[\p{Zs}\-]\d{2}[\p{Zs}\-]\d{2}\b'''
+
+[[rules]]
+id = "pii-email"
+description = "E-mail address"
+# RFC 6531: the local part may contain non-ASCII letters (\b is ASCII only, so it is not used).
+regex = '''[\p{L}\p{N}._%+\-]+[\p{Zs}]?@[\p{Zs}]?[\p{L}\p{N}.\-]+\.\p{L}{2,}'''
+
+[[rules.allowlists]]
+description = "reserved example addresses and Git remotes"
+regexTarget = "match"
+regexes = ['''@(?:[A-Za-z0-9\-]+\.)*example\.(?:com|org|net|invalid)$''', '''\.(?:invalid|test)$''', '''^git@github\.com$''']
+
+# Wikipedia, Address munging: "(at)", "[at]", "(dot)", "[dot]".
+[[rules]]
+id = "pii-email-disguised"
+description = "E-mail address with a disguised at or dot"
+regex = '''(?i)\b[a-z0-9._%+\-]+[\p{Zs}]?(?:[\[(][\p{Zs}]?(?:at|małpa)[\p{Zs}]?[\])])[\p{Zs}]?[a-z0-9\-]+(?:(?:\.|[\p{Zs}]?[\[(][\p{Zs}]?(?:dot|kropka)[\p{Zs}]?[\])][\p{Zs}]?)[a-z0-9\-]+)+'''
+
+[[rules]]
+id = "pii-email-disguised-dot"
+description = "E-mail address written as: name at domain (dot) tld"
+regex = '''(?i)\b[a-z0-9._%+\-]+ at [a-z0-9\-]+[\p{Zs}]?[\[(][\p{Zs}]?(?:dot|kropka)[\p{Zs}]?[\])][\p{Zs}]?[a-z]{2,}\b'''

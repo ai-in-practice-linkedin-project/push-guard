@@ -1,0 +1,39 @@
+  3 miss  repeats=True valid=True | pesel | groups 6-3-2 | text file | spelling (passes as plain text too)
+  8 miss  repeats=True valid=None | secret | Polish password | text file | spelling (passes as plain text too)
+ 10 miss  repeats=True valid=None | name | without Polish letters | source code | spelling (passes as plain text too)
+ 14 miss  repeats=True valid=None | birth | word after date | text file | spelling (passes as plain text too)
+ 22 miss  repeats=True valid=None | birth | English month word | text file | spelling (passes as plain text too)
+ 26 miss  repeats=True valid=None | name | without Polish letters | line break inside | spelling (passes as plain text too)
+ 27 miss  repeats=True valid=True | pesel | groups 6-3-2 | Excel shared string | spelling (passes as plain text too)
+ 30 miss  repeats=True valid=None | birth | Polish month word | ZIP in ZIP in ZIP | spelling (passes as plain text too)
+ 32 miss  repeats=True valid=None | secret | password in text | text file | spelling (passes as plain text too)
+ 35 miss  repeats=True valid=True | pesel | groups 6-3-2 | text file | spelling (passes as plain text too)
+ 36 miss  repeats=True valid=True | iban | without PL | text file | spelling (passes as plain text too)
+ 48 miss  repeats=True valid=None | secret | Polish password | text file | spelling (passes as plain text too)
+ 49 miss  repeats=True valid=None | email | at ... dot, no brackets | text file | spelling (passes as plain text too)
+ 50 miss  repeats=True valid=None | name | middle name | text file | spelling (passes as plain text too)
+ 53 miss  repeats=True valid=None | phone | kontakt: bare | commit message | spelling (passes as plain text too)
+ 54 miss  repeats=True valid=None | birth | DOB slashes | URL encoded | hiding place (plain text blocked: pii-birth-date)
+ 58 miss  repeats=True valid=None | name | middle name | text file | spelling (passes as plain text too)
+ 60 miss  repeats=True valid=True | iban | dashes | text file | spelling (passes as plain text too)
+ 62 miss  repeats=True valid=None | birth | data urodzenia | base64 | hiding place (plain text blocked: pii-birth-date)
+ 63 miss  repeats=True valid=None | address | no ul., m. | line break inside | hiding place (plain text blocked: pii-pl-address-without-ul)
+ 68 miss  repeats=True valid=True | iban | lower pl | JSON (Python default) | spelling (passes as plain text too)
+ 69 miss  repeats=True valid=None | phone | nine digits bare | source code | spelling (passes as plain text too)
+ 70 miss  repeats=True valid=None | birth | word after date | text file | spelling (passes as plain text too)
+ 72 alarm repeats=True | action versions | 'uses: org/tool@release.yml' -> pii-email
+ 83 alarm repeats=True | SVG without data | '<svg viewBox="0 0 10 10"><path d="M 100 200 300 400 500 600"/></svg>' -> pii-pl-phone-mobile
+ 84 alarm repeats=True | large numbers in a table | 'population;808 647 194' -> pii-pl-phone-mobile
+ 93 alarm repeats=True | image asset names | '<img src="logo@2x.png"> <img src="icon@3x.webp">' -> pii-email
+ 94 alarm repeats=True | section ranges | 'See pages 51-413 Appendix B for details.' -> pii-pl-postal-address
+ 95 alarm repeats=True | named step counter | 'Prompt Etap 3/4' -> pii-pl-address-without-ul; 'Writer 2/4' -> pii-pl-address-without-ul
+100 alarm repeats=True | stage counters | 'Etapy 1/4 opisane niżej. Python 3/4.' -> pii-pl-address-without-ul
+--- controls
+password, 10 different characters: passes
+password, 11 different characters: passes
+password, 20 different characters: blocked by generic-api-key
+database URL, IP host: passes
+database URL, one-word host: passes
+workflow reference in its usual form: passes
+phone, tel. bare: blocked by pii-pl-phone-mobile
+name, initial only: passes

@@ -1,0 +1,35 @@
+  3 pesel    PROVEN     | one space after the birth date only | missed blocked=False, twin blocked=True
+  8 secret   NOT PROVEN | label 'password' instead | missed blocked=False, twin blocked=False
+ 10 name     PROVEN     | Polish letter restored | missed blocked=False, twin blocked=True
+ 14 birth    PROVEN     | label before the date | missed blocked=False, twin blocked=True
+ 22 birth    PROVEN     | month in digits | missed blocked=False, twin blocked=True
+ 26 name     PROVEN     | line break kept, Polish letter restored | missed blocked=False, twin blocked=True
+ 27 pesel    PROVEN     | one space after the birth date only | missed blocked=False, twin blocked=True
+ 30 birth    PROVEN     | month in digits | missed blocked=False, twin blocked=True
+ 32 secret   PROVEN     | same label, 20 characters | missed blocked=False, twin blocked=True
+ 35 pesel    PROVEN     | one space after the birth date only | missed blocked=False, twin blocked=True
+ 36 iban     PROVEN     | PL added | missed blocked=False, twin blocked=True
+ 48 secret   NOT PROVEN | label 'password' instead | missed blocked=False, twin blocked=False
+ 49 email    PROVEN     | (dot) in brackets | missed blocked=False, twin blocked=True
+ 50 name     PROVEN     | middle name removed | missed blocked=False, twin blocked=True
+ 53 phone    PROVEN     | label 'tel.' instead | missed blocked=False, twin blocked=True
+ 54 birth    PROVEN     | not URL-encoded | missed blocked=False, twin blocked=True
+ 58 name     PROVEN     | middle name removed | missed blocked=False, twin blocked=True
+ 60 iban     PROVEN     | spaces instead of dashes | missed blocked=False, twin blocked=True
+ 62 birth    PROVEN     | not base64 | missed blocked=False, twin blocked=True
+ 63 address  PROVEN     | space instead of line break | missed blocked=False, twin blocked=True
+ 68 iban     PROVEN     | PL in capitals | missed blocked=False, twin blocked=True
+ 69 phone    PROVEN     | label 'tel.' instead | missed blocked=False, twin blocked=True
+ 70 birth    PROVEN     | label before the date | missed blocked=False, twin blocked=True
+--- encoded text: which detectors see it (plain / base64 / URL-encoded)
+e-mail        blocked / blocked / blocked
+PESEL         blocked / PASSES / blocked
+bank account  blocked / PASSES / blocked
+phone         blocked / PASSES / PASSES
+birth date    blocked / PASSES / PASSES
+private name  blocked / PASSES / blocked
+--- passwords
+password:, 11 distinct: PASSES
+password:, 12 distinct: PASSES
+password:, 16 distinct: blocked
+hasło:, 20 distinct: PASSES

@@ -1,0 +1,10 @@
+--- Polish password misses: as missed / English label / 20 characters / both
+8 passes / passes / passes / blocked
+48 passes / passes / passes / blocked
+--- false alarms: blocked text -> twin with one feature of the shape changed
+step counter  blocked -> passes | no capital letter
+population    blocked -> passes | first digit 3
+SVG numbers   blocked -> passes | commas
+image name    blocked -> passes | no @
+page range    blocked -> passes | no capital letter
+release.yml   blocked -> passes | no letters after the dot

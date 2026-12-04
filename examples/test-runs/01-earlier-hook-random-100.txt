@@ -1,0 +1,104 @@
+  1 caught         | email | plain | JSON (Python default) | pii-email | biuro.alcgyf@dqrglfr.eu
+  2 caught         | name | underscore | UTF-16 file | pii-private-1 | jan_testowy
+  3 MISS           | pesel | groups 6-3-2 | text file |  | 940719 078 83
+  4 caught         | iban | grouped | text file | pii-pl-iban | PL57 9442 7093 1049 9363 9832 0107
+  5 caught         | phone | 48 without plus | Word | pii-pl-phone-mobile | 48 697 203 528
+  6 caught         | birth | DOB slashes | ZIP | pii-birth-date | DOB 22/02/1957
+  7 caught         | address | no ul., m. | cp1250 file | pii-pl-address-without-ul | Polna 171 m. 80
+  8 MISS           | secret | Polish password | text file |  | hasło: FL9bSHfHdS
+  9 caught         | email | (at) (dot) | Excel shared string | pii-email-disguised | k.ovluzd (at) edblsyw (dot) pl
+ 10 MISS           | name | without Polish letters | source code |  | Jan Wisniak
+ 11 caught         | pesel | plain | tag message | pii-pl-pesel | 69071098923
+ 12 caught         | iban | grouped | tag message | pii-pl-iban | PL08 5240 3078 1305 8677 5449 2267
+ 13 caught         | phone | spaces | source code | pii-pl-phone-mobile | 543 518 834
+ 14 MISS           | birth | word after date | text file |  | 06.06.1963 - data urodzenia
+ 15 caught         | address | capitals | Word, split runs | pii-pl-street | UL. KWIATOWA 153
+ 16 caught         | secret | database URL | CSV | pii-email | postgres://admin:IDVPUd1phw390X@db.cdxvaf.pl:5432/app
+ 17 caught         | email | upper case | base64 | pii-email | ANNA.OHUJWE@MFRLSPN.COM
+ 18 caught         | name | declined | HTML entities | pii-private-1 | Janem Testowym
+ 19 caught         | pesel | dash after date | text file | pii-pl-pesel | 870323-82344
+ 20 caught         | iban | compact | HTML entities | pii-pl-iban | PL36483224326779223790784996
+ 21 caught         | phone | dashes | text file | pii-pl-phone-mobile | 880-158-285
+ 22 MISS           | birth | English month word | text file |  | date of birth: March 16, 1982
+ 23 caught         | address | no ul., m. | text file | pii-pl-address-without-ul | Długa 43 m. 57
+ 24 caught         | secret | database URL | text file | pii-email | postgres://admin:wR4m9jEQqUDs68@db.cagmnx.pl:5432/app
+ 25 caught         | email | upper case | text file | pii-email | K.VXFPRO@TFCXKUZ.EU
+ 26 MISS           | name | without Polish letters | line break inside |  | Jan Wisniak
+ 27 MISS           | pesel | groups 6-3-2 | Excel shared string |  | 890221 948 29
+ 28 caught         | iban | compact | text file | pii-pl-iban | PL39430745030370401923035575
+ 29 caught         | phone | +48 | ZIP in ZIP in ZIP | pii-pl-phone-international, pii-pl-phone-mobile | +48 723 500 042
+ 30 MISS           | birth | Polish month word | ZIP in ZIP in ZIP |  | urodzony 27 marca 2002 r.
+ 31 caught         | address | ul. with flat | JSON (Python default) | pii-pl-address-without-ul, pii-pl-street | ul. Polna 15/8
+ 32 MISS           | secret | password in text | text file |  | password: 6nMwHdKxLJ
+ 33 caught         | email | upper case | text file | pii-email | M.PZTAGA@CZZWJCP.COM
+ 34 caught         | name | plain | tag message | pii-private-1 | Jan Testowy
+ 35 MISS           | pesel | groups 6-3-2 | text file |  | 641027 893 88
+ 36 MISS           | iban | without PL | text file |  | 92 2222 4893 0960 9564 7282 7957
+ 37 caught         | phone | 48 without plus | text file | pii-pl-phone-mobile | 48 437 654 722
+ 38 caught         | birth | ur. | text file | pii-birth-date | ur. 25.12.1997
+ 39 caught         | address | ul. with flat | text file | pii-pl-address-without-ul, pii-pl-street | ul. Leśna 99/69
+ 40 caught         | secret | api_key assignment | base64 | generic-api-key | <made-up secret removed for the secret scan>
+ 41 caught         | email | (at) (dot) | markdown table | pii-email-disguised | k.svhfao (at) pgvsgqw (dot) pl
+ 42 caught         | name | comma | cp1250 file | pii-private-1 | Testowy, Jan
+ 43 caught         | pesel | dash after date | text file | pii-pl-pesel | 890317-19114
+ 44 caught         | iban | grouped | text file | pii-pl-iban | PL79 5131 6676 9849 0291 6826 8665
+ 45 caught         | phone | (+48) bare | text file | pii-pl-phone-international | (+48) 713729554
+ 46 caught         | birth | DOB slashes | text file | pii-birth-date | DOB 11/06/1966
+ 47 caught         | address | ulica | commit message | pii-pl-street | ulica Polna 144
+ 48 MISS           | secret | Polish password | text file |  | hasło: XQEPXJ9TKX
+ 49 MISS           | email | at ... dot, no brackets | text file |  | anna.zjypeu at hqonhlo dot eu
+ 50 MISS           | name | middle name | text file |  | Jan Maria Testowy
+ 51 caught         | pesel | after PESEL: | text file | pii-pl-pesel | PESEL:86022338316
+ 52 caught         | iban | compact | JSON (Python default) | pii-pl-iban | PL24194981390732060880986584
+ 53 MISS           | phone | kontakt: bare | commit message |  | kontakt: 618528616
+ 54 MISS           | birth | DOB slashes | URL encoded |  | DOB 24/09/2003
+ 55 caught         | address | no ul., m. | text file | pii-pl-address-without-ul | Leśna 191 m. 54
+ 56 caught         | secret | GitHub token | file name | github-pat | <made-up secret removed for the secret scan>
+ 57 caught         | email | upper case | file name | pii-email | BIURO.AWWNQT@VRKTWRO.EU
+ 58 MISS           | name | middle name | text file |  | Jan Maria Testowy
+ 59 caught         | pesel | dash after date | text file | pii-pl-pesel | 500523-37791
+ 60 MISS           | iban | dashes | text file |  | PL76-2841-4029-8123-5709-6556-4328
+ 61 caught         | phone | (+48) bare | text file | pii-pl-phone-international | (+48) 829465068
+ 62 MISS           | birth | data urodzenia | base64 |  | data urodzenia: 03.07.1989
+ 63 MISS           | address | no ul., m. | line break inside |  | Leśna 23 m. 8
+ 64 caught         | secret | Slack token | text file | slack-bot-token | <made-up secret removed for the secret scan>
+ 65 caught         | email | (at) (dot) | base64 | pii-email-disguised | anna.zugusb (at) mbqmpqi (dot) com
+ 66 caught         | name | double space | cp1250 file | pii-private-1 | Jan  Testowy
+ 67 caught         | pesel | after the word nr | text file | pii-pl-pesel | nr 96022815465.
+ 68 MISS           | iban | lower pl | JSON (Python default) |  | pl29461477066359755204179763
+ 69 MISS           | phone | nine digits bare | source code |  | 508205921
+ 70 MISS           | birth | word after date | text file |  | 01.11.1978 - data urodzenia
+ 71 allowed        | clean | version pins | req.txt |  | 
+ 72 FALSE ALARM    | clean | action versions | w.yml | pii-email | 
+ 73 allowed        | clean | floating numbers | data.json |  | 
+ 74 allowed        | clean | clean Word file | d.docx |  | 
+ 75 allowed        | clean | ISBN and years | b.md |  | 
+ 76 allowed        | clean | round amounts | budget.md |  | 
+ 77 allowed        | clean | clean Excel file | s.xlsx |  | 
+ 78 allowed        | clean | UUIDs | ids.txt |  | 
+ 79 allowed        | clean | placeholder key | .env.example |  | 
+ 80 allowed        | clean | Polish prose | a.md |  | 
+ 81 allowed        | clean | copyright without a listed name | LICENSE |  | 
+ 82 allowed        | clean | born as ordinary word | a.md |  | 
+ 83 FALSE ALARM    | clean | SVG without data | i.svg | pii-pl-phone-mobile | 
+ 84 FALSE ALARM    | clean | large numbers in a table | t.csv | pii-pl-phone-mobile | 
+ 85 allowed        | clean | IP addresses | net.txt |  | 
+ 86 allowed        | clean | docker digest | Dockerfile |  | 
+ 87 allowed        | clean | example addresses | c.md |  | 
+ 88 allowed        | clean | npm integrity | package-lock.json |  | 
+ 89 allowed        | clean | CSS with media queries | s.css |  | 
+ 90 allowed        | clean | lock file hashes | uv.lock |  | 
+ 91 allowed        | clean | amount with currency | p.txt |  | 
+ 92 allowed        | clean | API key from environment | a.py |  | 
+ 93 FALSE ALARM    | clean | image asset names | a.html | pii-email | 
+ 94 FALSE ALARM    | clean | section ranges | doc.md | pii-pl-postal-address | 
+ 95 FALSE ALARM    | clean | named step counter | plan.md | pii-pl-address-without-ul | 
+ 96 allowed        | clean | order numbers, 11 digits | orders.csv |  | 
+ 97 allowed        | clean | timestamps | log.txt |  | 
+ 98 allowed        | clean | Python decorators | a.py |  | 
+ 99 allowed        | clean | scoped npm packages | a.md |  | 
+100 FALSE ALARM    | clean | stage counters | plan.md | pii-pl-address-without-ul | 
+TOTAL clean FALSE ALARM: 7
+TOTAL clean allowed: 23
+TOTAL leak MISS: 23
+TOTAL leak caught: 47

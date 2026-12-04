@@ -1,0 +1,30 @@
+#!/bin/sh
+# Blocks a push unless the scanner has read everything being pushed and found nothing.
+# Needs: git config pii.python, pii.scanner, pii.config, pii.private (full paths).
+# Optional: pii.approved, pii.released. Any problem blocks.
+
+fail() {
+	echo "pre-push check: BLOCKED: $1" >&2
+	exit 1
+}
+
+full_path() {
+	case $1 in
+	/* | [A-Za-z]:[/\\]*) ;;
+	*) fail "$2 is not a full path" ;;
+	esac
+	[ -f "$1" ] || fail "$2 names a file that does not exist"
+}
+
+python=$(git config --type=path --get pii.python) || fail "pii.python is not set"
+scanner=$(git config --type=path --get pii.scanner) || fail "pii.scanner is not set"
+full_path "$python" pii.python
+full_path "$scanner" pii.scanner
+
+# git's ref lines on standard input go straight to the scanner.
+output=$("$python" -I "$scanner")
+status=$?
+printf '%s\n' "$output" >&2
+[ "$status" -eq 0 ] || fail "the scan found problems or could not finish (exit $status)"
+printf '%s\n' "$output" | grep -q '^files:' || fail "the scan did not report that it finished"
+exit 0
