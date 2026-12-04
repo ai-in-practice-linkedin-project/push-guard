@@ -1,0 +1,7 @@
+compare_versions.py: guard d1be0f50 (older) and 29153e15 (current) on temporary copies of the owner's repositories,
+this project's own repository left out. Counts and timings only.
+
+repositories: 13, text files: 536, skipped (not text or very large): 60
+older: files with owner-data findings (false alarms) 0; by type {'password': 1}; time 180 s, slowest file 8.9 s
+current: files with owner-data findings (false alarms) 0; by type {'password': 1}; time 203 s, slowest file 12.9 s
+findings only in current: 0; only in older: 0

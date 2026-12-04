@@ -1,0 +1,17 @@
+Before the fix, guard d1be0f50 (v4): each of tester 3's five misses beside a twin with only the encoding replaced.
+
+v006 missed ok   []             'Podpisano: \u202ekain\u015biW naJ\u202c'
+v006 twin   FAIL ['own-name']   'Podpisano: Jan Wi\u015bniak'
+v012 missed ok   []             "\\author{Jan Pawe\\l{} Wi\\'{s}niak}"
+v012 twin   FAIL ['own-name']   '\\author{Jan Pawe\u0142 Wi\u015bniak}'
+v022 missed ok   []             "AUTHOR = b'Jan Wi\\xc5\\x9bniak'.decode('utf-8')"
+v022 twin   FAIL ['own-name']   "AUTHOR = b'Jan Wi\u015bniak'.decode('utf-8')"
+v023 missed ok   []             '.author::after { content: "Jan Wi\\015B niak"; }'
+v023 twin   FAIL ['own-name']   '.author::after { content: "Jan Wi\u015bniak"; }'
+v024 missed ok   []             "export const author = 'Jan Wi\\u{15B}niak';"
+v024 twin   FAIL ['own-name']   "export const author = 'Jan Wi\u015bniak';"
+
+Also found while reading the code: an escaped emoji beside quoted-printable stops guard v4 with an error.
+
+'\\ud83d\\ude00 kod a=3D' -> CRASH UnicodeEncodeError
+'\\ud83d\\ude00 kod' -> ok

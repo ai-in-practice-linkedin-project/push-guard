@@ -1,0 +1,46 @@
+The escape variants of drafts/guard/proto/escapes.py run on the previous guard d1be0f50 (v4).
+
+== escape variants that must FAIL: 1878 cases, 232 right, 1646 wrong
+     11 x name | JS code point, all | plain |  e.g. '\\u{4A}\\u{61}\\u{6E}\\u{20}\\u{57}\\u{69}\\u{15B}\\u{6E}\\u{69}\\u{61}\\u{6B}'
+     11 x name | JS code point, all | in source |  e.g. "export const value = '\\u{4A}\\u{61}\\u{6E}\\u{20}\\u{57}\\u{69}\\u{15B}\\u{6E}\\u{69}\\u{61}\\u{6B}'"
+     11 x name | JS code point, all | JSON string |  e.g. '{"value": "\\\\u{4A}\\\\u{61}\\\\u{6E}\\\\u{20}\\\\u{57}\\\\u{69}\\\\u{15B}\\\\u{6E}\\\\u{69}\\\\u{61}\\\\u{6B}"'
+     11 x name | JS code point, all | base64 |  e.g. 'XHV7NEF9XHV7NjF9XHV7NkV9XHV7MjB9XHV7NTd9XHV7Njl9XHV7MTVCfVx1ezZFfVx1ezY5fVx1ezYxfVx1ezZCfQ'
+     11 x name | Python U, all | plain |  e.g. '\\U0000004A\\U00000061\\U0000006E\\U00000020\\U00000057\\U00000069\\U0000015B\\U0000006E\\U00000069'
+     11 x name | Python U, all | in source |  e.g. "export const value = '\\U0000004A\\U00000061\\U0000006E\\U00000020\\U00000057\\U00000069\\U000001"
+     11 x name | Python U, all | JSON string |  e.g. '{"value": "\\\\U0000004A\\\\U00000061\\\\U0000006E\\\\U00000020\\\\U00000057\\\\U00000069\\\\U0000015B\\\\'
+     11 x name | Python U, all | base64 |  e.g. 'XFUwMDAwMDA0QVxVMDAwMDAwNjFcVTAwMDAwMDZFXFUwMDAwMDAyMFxVMDAwMDAwNTdcVTAwMDAwMDY5XFUwMDAwMD'
+     11 x name | UTF-8 bytes, all | plain |  e.g. '\\x4a\\x61\\x6e\\x20\\x57\\x69\\xc5\\x9b\\x6e\\x69\\x61\\x6b'
+     11 x name | UTF-8 bytes, all | in source |  e.g. "export const value = '\\x4a\\x61\\x6e\\x20\\x57\\x69\\xc5\\x9b\\x6e\\x69\\x61\\x6b';"
+     11 x name | UTF-8 bytes, all | JSON string |  e.g. '{"value": "\\\\x4a\\\\x61\\\\x6e\\\\x20\\\\x57\\\\x69\\\\xc5\\\\x9b\\\\x6e\\\\x69\\\\x61\\\\x6b"}'
+     11 x name | UTF-8 bytes, all | base64 |  e.g. 'XHg0YVx4NjFceDZlXHgyMFx4NTdceDY5XHhjNVx4OWJceDZlXHg2OVx4NjFceDZi'
+     11 x name | octal bytes, all | plain |  e.g. '\\112\\141\\156\\040\\127\\151\\305\\233\\156\\151\\141\\153'
+     11 x name | octal bytes, all | in source |  e.g. "export const value = '\\112\\141\\156\\040\\127\\151\\305\\233\\156\\151\\141\\153';"
+     11 x name | octal bytes, all | JSON string |  e.g. '{"value": "\\\\112\\\\141\\\\156\\\\040\\\\127\\\\151\\\\305\\\\233\\\\156\\\\151\\\\141\\\\153"}'
+     11 x name | octal bytes, all | base64 |  e.g. 'XDExMlwxNDFcMTU2XDA0MFwxMjdcMTUxXDMwNVwyMzNcMTU2XDE1MVwxNDFcMTUz'
+     11 x name | CSS, all | plain |  e.g. '\\4a \\61 \\6e \\20 \\57 \\69 \\15b \\6e \\69 \\61 \\6b '
+     11 x name | CSS, all | in source |  e.g. "export const value = '\\4a \\61 \\6e \\20 \\57 \\69 \\15b \\6e \\69 \\61 \\6b ';"
+     11 x name | CSS, all | JSON string |  e.g. '{"value": "\\\\4a \\\\61 \\\\6e \\\\20 \\\\57 \\\\69 \\\\15b \\\\6e \\\\69 \\\\61 \\\\6b "}'
+     11 x name | CSS, all | base64 |  e.g. 'XDRhIFw2MSBcNmUgXDIwIFw1NyBcNjkgXDE1YiBcNmUgXDY5IFw2MSBcNmIg'
+     11 x name | override closed | plain |  e.g. '\u202ekainśiW naJ\u202c'
+     11 x name | override closed | in source |  e.g. "export const value = '\u202ekainśiW naJ\u202c';"
+     11 x name | override closed | JSON string |  e.g. '{"value": "\\u202ekain\\u015biW naJ\\u202c"}'
+     11 x name | override closed | base64 |  e.g. '4oCua2FpbsWbaVcgbmFK4oCs'
+     11 x name | override to line end | plain |  e.g. 'Name: \u202ekainśiW naJ\nnext line'
+     11 x name | override to line end | in source |  e.g. "export const value = 'Name: \u202ekainśiW naJ\nnext line';"
+     11 x name | override to line end | JSON string |  e.g. '{"value": "Name: \\u202ekain\\u015biW naJ\\nnext line"}'
+     11 x name | override to line end | base64 |  e.g. 'TmFtZTog4oCua2FpbsWbaVcgbmFKCm5leHQgbGluZQ=='
+      8 x name | JS code point | plain |  e.g. 'Jan Wi\\u{15B}niak'
+      8 x name | JS code point | in source |  e.g. "export const value = 'Jan Wi\\u{15B}niak';"
+      8 x name | JS code point | JSON string |  e.g. '{"value": "Jan Wi\\\\u{15B}niak"}'
+      8 x name | JS code point | base64 |  e.g. 'SmFuIFdpXHV7MTVCfW5pYWs='
+      8 x name | Python N | plain |  e.g. 'Jan Wi\\N{LATIN SMALL LETTER S WITH ACUTE}niak'
+      8 x name | Python N | in source |  e.g. "export const value = 'Jan Wi\\N{LATIN SMALL LETTER S WITH ACUTE}niak';"
+      8 x name | Python N | JSON string |  e.g. '{"value": "Jan Wi\\\\N{LATIN SMALL LETTER S WITH ACUTE}niak"}'
+      8 x name | Python N | base64 |  e.g. 'SmFuIFdpXE57TEFUSU4gU01BTEwgTEVUVEVSIFMgV0lUSCBBQ1VURX1uaWFr'
+      8 x name | UTF-8 bytes | plain |  e.g. 'Jan Wi\\xc5\\x9bniak'
+      8 x name | UTF-8 bytes | in source |  e.g. "export const value = 'Jan Wi\\xc5\\x9bniak';"
+      8 x name | UTF-8 bytes | JSON string |  e.g. '{"value": "Jan Wi\\\\xc5\\\\x9bniak"}'
+      8 x name | UTF-8 bytes | base64 |  e.g. 'SmFuIFdpXHhjNVx4OWJuaWFr'
+== escape near misses that must pass: 20 cases, 18 right, 2 wrong
+      1 x near miss | 12 | CRASH UnicodeEncodeError |  e.g. 'emoji \\ud83d\\ude00 a=3D b'
+      1 x near miss | 13 | CRASH UnicodeEncodeError |  e.g. 'half \\ud83d alone =3D'

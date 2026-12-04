@@ -10,6 +10,8 @@ Project created from AI Chat Blueprint 0.4.0.
 - Guard v1 to v4 (`309cfc38`, `42ce2bf4`, `f218eac7`, `d1be0f50`) with the evaluation, variant and real-file
   test programs.
 - Test cases of three independent testers (160, 200 and 250 cases) and the raw output of every run.
+- Guard v5 (`29153e15`): reads escapes of Python, JavaScript, CSS and LaTeX and the right-to-left override;
+  `escapes.py` (generated variants) and `compare_versions.py` added.
 
 ### Architectural rationale
 - The guard knows the owner's values and searches for them in every form instead of guessing what private data
@@ -22,3 +24,5 @@ Project created from AI Chat Blueprint 0.4.0.
 - Tester 1's nine misses and one false alarm (v2); tester 2's two misses and one false alarm (v3); 13 variant
   misses and 24 password false alarms on real files (v4).
 - Open: tester 3's 25 misses and one false alarm against guard v4; see `drafts/guard/solution.md`, section 6.
+  Of these, the five misses by code escapes and the right-to-left override are fixed in v5, together with a crash
+  on an escaped emoji beside quoted-printable; 20 misses and the false alarm stay open (section 7).

@@ -27,6 +27,7 @@ Each step is one commit, so `git log` shows what changed, which conditions were 
 | Guard v3: RTF, quoted-printable, glued surnames | `f218eac7` | all earlier sets | all right | no, those cases shaped the code |
 | Guard v4: variants and real files | `d1be0f50` | 1,518 variants, 137 near misses, 536 real files | all right; 0 false alarms for the owner's data | partly |
 | Guard v4, unchanged | `d1be0f50` | tester 3, single run (250 hardest cases) | **125 of 150 caught, 99 of 100 passed: `FAIL`** | yes |
+| Guard v5: code escapes, right-to-left override, a crash | `29153e15` | tester 3 again; 1,878 escape variants; 536 real files | 130 of 150 caught, 99 of 100 passed: still `FAIL`; variants all right; 0 false alarms for the owner's data | no for tester 3 (tuned); partly for the rest |
 
 Version numbers are the first characters of the SHA-256 of `guard.py` as stored in Git (LF line endings). The misses of tester 3, by family, and the
 next steps are in `drafts/guard/solution.md`, section 6.
@@ -52,7 +53,12 @@ py -3 -I -B -X utf8 proto/evaluate.py
 py -3 -I -B -X utf8 proto/variants.py
 ```
 
+```powershell
+py -3 -I -B -X utf8 proto/escapes.py
+```
+
 `evaluate.py` takes set names (`requirements`, `breaker`, `breaker2`, `breaker3`); without names it runs them all.
+`compare_versions.py <older guard.py>` runs an older and the current guard side by side on the same real files.
 `realfiles.py` measures false alarms on temporary copies of the repositories under `C:/projects/ai-in-practice`
 and prints counts only, never values.
 
