@@ -4,7 +4,32 @@
 
 Pre-push guard that stops the owner's personal data and secrets before git push, with its requirements, versions and independent test results.
 
-Created from AI Chat Blueprint 0.4.0.
+The guard is a program, not an agent: a Python script that reads the text about to be pushed and answers `FAIL`
+(stop the push) or `<ok>`. It uses no AI model. It knows the owner's own values (from a profile file kept outside
+every repository) and looks for them in every form, adds rules by type for secrets and other people's data, and
+runs the Gitleaks default rules beside them.
+
+**State: prototype, draft, not approved.** It works on text only, is not yet joined to a pre-push hook and is not
+installed in any repository. Against the hardest independent test so far it fails the pass mark (zero misses of the
+owner's data). All personal data in this repository is made up.
+
+### How it got here
+
+Each step is one commit, so `git log` shows what changed, which conditions were added and which tests came in.
+
+| Step | Version | Test that measured it | Result | Proof? |
+|---|---|---|---|---|
+| Earlier hook, approved by three agents | - | 100 random made-up cases | 47 of 70 leaks stopped, 23 of 30 harmless passed | yes, of its weakness |
+| Requirements by example and pass mark written first | - | - | - | - |
+| Guard v1 | `309cfc38` | tester 1, first run (160 cases) | 81 of 90 caught, 69 of 70 passed | yes |
+| Earlier hook on the same cases | - | tester 1 (160 cases) | 48 of 90 caught, 57 of 70 passed | yes |
+| Guard v2: tester 1's nine misses fixed | `42ce2bf4` | tester 2, single run (200 cases) | 108 of 110 caught, 89 of 90 passed | yes |
+| Guard v3: RTF, quoted-printable, glued surnames | `f218eac7` | all earlier sets | all right | no, those cases shaped the code |
+| Guard v4: variants and real files | `d1be0f50` | 1,518 variants, 137 near misses, 536 real files | all right; 0 false alarms for the owner's data | partly |
+| Guard v4, unchanged | `d1be0f50` | tester 3, single run (250 hardest cases) | **125 of 150 caught, 99 of 100 passed: `FAIL`** | yes |
+
+Version numbers are the first characters of the SHA-256 of `guard.py` as stored in Git (LF line endings). The misses of tester 3, by family, and the
+next steps are in `drafts/guard/solution.md`, section 6.
 
 ## Target LLM compatibility
 
@@ -12,12 +37,34 @@ This project depends on no particular model or vendor. If your AI assistant does
 `AGENTS.md` automatically, ask it to read that file first. No model is tested yet: record tested
 models in each `VERSION_NOTES.md` and summarize them here.
 
+The guard itself runs no model. The test cases of testers 1 to 3 were written by AI assistants that saw only
+`drafts/guard/requirements.md`.
+
 ## Usage guide
 
-1. Add raw inputs to `sources/` and index them in `SOURCES.md`.
-2. Draft in `drafts/`, starting from `templates/SPEC_TEMPLATE.md`.
-3. After your approval, freeze the version in `versions/`, update `CHANGELOG.md` and copy the
-   documents to `deliverables/`.
+Run the tests from `drafts/guard` (Python 3.11 or newer; Gitleaks 8.30.1 on the `PATH`):
+
+```powershell
+py -3 -I -B -X utf8 proto/evaluate.py
+```
+
+```powershell
+py -3 -I -B -X utf8 proto/variants.py
+```
+
+`evaluate.py` takes set names (`requirements`, `breaker`, `breaker2`, `breaker3`); without names it runs them all.
+`realfiles.py` measures false alarms on temporary copies of the repositories under `C:/projects/ai-in-practice`
+and prints counts only, never values.
+
+How the work is measured:
+
+1. Requirements are written as examples before the code, with the pass mark fixed in advance.
+2. Each tester sees only the requirements. Its first run on unchanged code is the result that counts.
+3. After a fix, cases that shaped the code no longer prove anything; only a fresh tester's cases do.
+
+Project rules as for every blueprint project: raw inputs go to `sources/` and `SOURCES.md`; drafts stay in
+`drafts/`; after the owner's approval a version is frozen in `versions/`, recorded in `CHANGELOG.md` and copied to
+`deliverables/`.
 
 ## Supported assistants
 
@@ -50,16 +97,21 @@ See `AGENTS.md` for the rules AI assistants follow in this repository.
 ## Directory map
 
 ```text
-agents/           github-agent
-.gemini/          points Gemini CLI to AGENTS.md
-.github/          CI (secret scan, checks) and pull request template
-docs/adr/         decision records
-templates/        SPEC_TEMPLATE.md, VERSION_NOTES.md
-sources/          raw inputs, never edited
-drafts/           working drafts of the next version
-versions/         frozen vX.Y snapshots with notes
-deliverables/     current approved documents
-examples/         verified outputs
-scripts/          check-structure.ps1
+agents/                 github-agent
+.gemini/                points Gemini CLI to AGENTS.md
+.github/                CI (secret scan, checks) and pull request template
+docs/adr/               decision records
+templates/              SPEC_TEMPLATE.md, VERSION_NOTES.md
+sources/                raw inputs, never edited
+  earlier-hook/         the earlier pre-push hook and the scripts that measured it
+drafts/                 working drafts of the next version
+  guard/                requirements.md, solution.md, cases-*.jsonl (made-up test cases)
+    proto/              guard.py and its test programs
+versions/               frozen vX.Y snapshots with notes
+deliverables/           current approved documents
+examples/               verified outputs
+  test-runs/            raw output of every test run, numbered in order
+scripts/                check-structure.ps1
+.gitleaks.toml          secret-scan settings: default rules plus one exception for the test cases
 AGENTS.md  CLAUDE.md  README.md  CHANGELOG.md  SOURCES.md  LICENSE  TEMPLATE_VERSION
 ```
