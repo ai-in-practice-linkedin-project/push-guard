@@ -28,6 +28,7 @@ def fold(text: str) -> str:
 B64 = re.compile(r"[A-Za-z0-9+/_\-]{12,}={0,2}")
 UESC = re.compile(r"\\u([0-9a-fA-F]{4})")
 TAGS = re.compile(r"<[^<>]{1,200}>")
+JOINED_LITERALS = re.compile(r"[\"']\s*\+?\s*[\"']")  # "PL61 1090 " "0000 ..." or 'a' + 'b' in source code
 
 
 def readable(text: str) -> bool:
@@ -53,7 +54,8 @@ def forms(text: str, depth: int = 3) -> list[str]:
     for _ in range(depth):
         new = []
         for item in frontier:
-            candidates = [html.unescape(item), UESC.sub(lambda m: chr(int(m[1], 16)), item), TAGS.sub("", item)]
+            candidates = [html.unescape(item), UESC.sub(lambda m: chr(int(m[1], 16)), item), TAGS.sub("", item),
+                          JOINED_LITERALS.sub("", item)]
             if "%" in item:
                 candidates.append(urllib.parse.unquote(item))
             candidates += list(from_base64(item))
@@ -68,21 +70,41 @@ def forms(text: str, depth: int = 3) -> list[str]:
 # ------------------------------------------------------------------ digits
 
 RUN = re.compile(r"\d+")
-SEP = re.compile(r"[\s\-\u2010-\u2015./,()+:]{1,3}")
+SEP = re.compile(r"[\s\-\u2010-\u2015./,()+:|\[\];_]{1,3}")
+# Month names: Polish (three cases), English, German; Roman numerals only between a day and a year.
 MONTHS = {
-    1: "styczen stycznia styczniu january jan", 2: "luty lutego lutym february feb",
-    3: "marzec marca marcu march mar", 4: "kwiecien kwietnia kwietniu april apr", 5: "maj maja maju may",
-    6: "czerwiec czerwca czerwcu june jun", 7: "lipiec lipca lipcu july jul",
-    8: "sierpien sierpnia sierpniu august aug", 9: "wrzesien wrzesnia wrzesniu september sept sep",
-    10: "pazdziernik pazdziernika pazdzierniku october oct", 11: "listopad listopada listopadzie november nov",
-    12: "grudzien grudnia grudniu december dec",
+    1: "styczen stycznia styczniu january jan januar", 2: "luty lutego lutym february feb februar",
+    3: "marzec marca marcu march mar marz", 4: "kwiecien kwietnia kwietniu april apr",
+    5: "maj maja maju may mai", 6: "czerwiec czerwca czerwcu june jun juni",
+    7: "lipiec lipca lipcu july jul juli", 8: "sierpien sierpnia sierpniu august aug",
+    9: "wrzesien wrzesnia wrzesniu september sept sep", 10: "pazdziernik pazdziernika pazdzierniku october oct oktober",
+    11: "listopad listopada listopadzie november nov", 12: "grudzien grudnia grudniu december dec dezember",
 }
 MONTH = re.compile(r"\b(" + "|".join(w for words in MONTHS.values() for w in words.split()) + r")\b")
 MONTH_NUMBER = {w: n for n, words in MONTHS.items() for w in words.split()}
+ROMAN = {r: n for n, r in enumerate("i ii iii iv v vi vii viii ix x xi xii".split(), 1)}
+ROMAN_MONTH = re.compile(r"(?<=\d[\s.])(" + "|".join(sorted(ROMAN, key=len, reverse=True)) + r")(?=[\s.]+\d)")
+# Ordinal day words, Polish genitive and English, composed from tens and units.
+UNITS_PL = "pierwszego drugiego trzeciego czwartego piatego szostego siodmego osmego dziewiatego".split()
+TEENS_PL = ("dziesiatego jedenastego dwunastego trzynastego czternastego pietnastego szesnastego "
+            "siedemnastego osiemnastego dziewietnastego").split()
+UNITS_EN = "first second third fourth fifth sixth seventh eighth ninth".split()
+TEENS_EN = "tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth".split()
+ORDINAL = {**{w: n for n, w in enumerate(UNITS_PL, 1)}, **{w: n for n, w in enumerate(TEENS_PL, 10)},
+           **{w: n for n, w in enumerate(UNITS_EN, 1)}, **{w: n for n, w in enumerate(TEENS_EN, 10)},
+           "dwudziestego": 20, "trzydziestego": 30, "twentieth": 20, "thirtieth": 30}
+for tens, value in (("dwudziestego", 20), ("trzydziestego", 30)):
+    ORDINAL.update({f"{tens} {u}": value + n for n, u in enumerate(UNITS_PL, 1)})
+for tens, value in (("twenty", 20), ("thirty", 30)):
+    ORDINAL.update({f"{tens} {u}": value + n for n, u in enumerate(UNITS_EN, 1)})
+DAY_WORD = re.compile(r"\b(" + "|".join(sorted(ORDINAL, key=len, reverse=True)) + r")\b")
 
 
 def date_text(folded: str) -> str:
-    text = MONTH.sub(lambda m: f" {MONTH_NUMBER[m[1]]} ", folded)
+    text = re.sub(r"(twenty|thirty)-", r"\1 ", folded)
+    text = DAY_WORD.sub(lambda m: f" {ORDINAL[m[1]]} ", text)
+    text = ROMAN_MONTH.sub(lambda m: str(ROMAN[m[1]]), text)
+    text = MONTH.sub(lambda m: f" {MONTH_NUMBER[m[1]]} ", text)
     return re.sub(r"(\d)(?:st|nd|rd|th|-?go|-?ego)\b", r"\1", text)
 
 
@@ -221,10 +243,14 @@ EMAIL = re.compile(r"[a-z0-9._%+\-]+\s?@\s?[a-z0-9\-]+(?:\.[a-z0-9\-]+)*\.([a-z]
 EMAIL_HIDDEN = re.compile(r"[a-z0-9._%+\-]+\s*[\[(]\s*(?:at|malpa)\s*[\])]\s*[a-z0-9\-]+"
                           r"(?:\s*(?:\.|[\[(]\s*(?:dot|kropka)\s*[\])])\s*[a-z0-9\-]+)+"
                           r"|\b[a-z0-9._%+\-]+ (?:at|malpa) [a-z0-9\-]+ (?:dot|kropka) [a-z]{2,}\b")
-NOT_EMAIL = re.compile(r"@(?:[a-z0-9\-]+\.)*example\.(?:com|org|net)$|\.(?:invalid|test|example|localhost)$|^git@github\.com$")
+NOT_EMAIL = re.compile(r"@(?:[a-z0-9\-]+\.)*example\.(?:com|org|net)$|\.(?:invalid|test|example|localhost)$|^git@")
 FILE_ENDINGS = {"png", "jpg", "jpeg", "webp", "gif", "svg", "ico", "yml", "yaml", "json", "js", "ts", "py", "md",
                 "txt", "css", "html", "htm", "zip", "toml", "lock", "xml", "csv"}
-PASSWORD = re.compile(r"\b(?:password|passwd|pwd|pass|haslo|secret|api[_\-]?key|token)\b\s*[:=]\s*[\"']?([^\s\"'<>;,(){}]{4,})")
+# A label, possibly inside a longer name (DB_PASSWORD), possibly quoted (JSON), possibly followed by up to two
+# words before the colon (Hasło do VPN:). With words in between, the value must hold a digit or a sign.
+LABEL = (r"(?:[a-z0-9]+[_\-])*(?:password|passwd|passwort|kennwort|pwd|pass|haslo|secret|api[_\-]?key|token)"
+         r"(?:[_\-][a-z0-9]+)*")
+PASSWORD = re.compile(r"(?<![a-z0-9])" + LABEL + r"[\"']?(\s+[a-z0-9._\-]+){0,2}\s*[:=]\s*[\"']?([^\s\"'<>;,(){}]{4,})")
 PLACEHOLDER = re.compile(r"(?:changeme|change_me|password|haslo|secret|example|placeholder|dummy|test|x{3,}|\*+|todo|none|null"
                          r"|true|false|undefined|your[\-_].*|\$.*|%.*|os\.environ.*|process\.env.*|getenv.*|env\..*)$")
 URL_PASSWORD = re.compile(r"\b[a-z][a-z0-9+.\-]*://[^\s:/@]+:([^\s@/]+)@")
@@ -246,9 +272,14 @@ def by_type(folded: str):
     if EMAIL_HIDDEN.search(folded):
         yield "email"
     for match in PASSWORD.finditer(folded):
-        after = folded[match.end():match.end() + 1]
-        if not PLACEHOLDER.fullmatch(match[1]) and after not in ("(", "[") and "[" not in match[1]:
-            yield "password"
+        value, after = match[2], folded[match.end():match.end() + 1]
+        if PLACEHOLDER.fullmatch(value) or after in ("(", "[") or "[" in value or value.startswith("http"):
+            continue
+        if match[1] and value.isalpha():
+            continue
+        if re.fullmatch(r"[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)+", value):  # settings.SECRET: a name in code
+            continue
+        yield "password"
     for match in URL_PASSWORD.finditer(folded):
         if not PLACEHOLDER.fullmatch(match[1]):
             yield "password"
