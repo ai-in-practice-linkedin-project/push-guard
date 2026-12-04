@@ -85,6 +85,7 @@ def run(name, cases):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     sets = {"requirements": requirement_examples, "breaker": breaker_cases,
-            "breaker2": lambda: breaker_cases("cases-breaker2.jsonl")}
+            "breaker2": lambda: breaker_cases("cases-breaker2.jsonl"),
+            "breaker3": lambda: breaker_cases("cases-breaker3.jsonl")}
     for name in sys.argv[1:] or sets:
         run(name, sets[name]())

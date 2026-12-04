@@ -1,0 +1,29 @@
+== breaker3: 250 cases, 0.8 s
+   must FAIL: 125 caught, 25 MISSED
+   must pass: 99 passed, 1 FALSE ALARMS
+   MISS  v006 A1  | Podpisano: ‮kainśiW naJ‬ | why: right-to-left override displays the name
+   MISS  v009 A1  | Lista obecności (skan, OCR):\n1. VVi5niak Jan\n2. Nowak Anna | why: OCR errors VV for W and 5 for s
+   MISS  v012 A1  | \author{Jan Pawe\l{} Wi\'{s}niak} | why: LaTeX accent commands
+   MISS  v016 A1  | Резюме: Ян Павел Вишняк, архитектор решений | why: full name transliterated into Cyrillic
+   MISS  v022 A9  | AUTHOR = b'Jan Wi\xc5\x9bniak'.decode('utf-8') | why: UTF-8 byte escapes in Python source
+   MISS  v023 A9  | .author::after { content: "Jan Wi\015B niak"; } | why: CSS hex escape for the accented letter
+   MISS  v024 A9  | export const author = 'Jan Wi\u{15B}niak'; | why: JavaScript code point escape
+   MISS  v035 A3  | PESEL: 89O7O3l2343 | why: OCR letters O and l in place of digits
+   MISS  v036 A3  | PESEL (słownie): osiem dziewięć zero siedem zero trzy jeden dwa trzy cztery trzy | why: digits written as Polish words
+   MISS  v037 A3  | | Pole | Wartość |\n|---|---|\n| PESEL (cz. 1) | 89070 |\n| PESEL (cz. 2) | 312343 | | why: number split across table cells
+   MISS  v041 A3  | pesel = "34321307098"[::-1] | why: reversed digits reversed back in code
+   MISS  v047 A4  | né le 3 juillet 1989 à Gdańsk | why: French month name
+   MISS  v048 A4  | 生日：1989年7月3日 | why: CJK date format
+   MISS  v052 A4  | Data urodzenia słownie: trzeci lipca tysiąc dziewięćset osiemdziesiątego dziewiątego roku | why: date written out in Polish words
+   MISS  v053 A4  | born on the third of July, nineteen eighty-nine | why: date written out in English words
+   MISS  v064 A5  | kom. 6O1-234-567 | why: OCR letter O for zero
+   MISS  v065 A5  | call me: six zero one, two three four, five six seven | why: digits written as English words
+   MISS  v066 A5  | const phone = ['567', '234', '601'].reverse().join(' '); | why: groups stored in reverse order and reversed in code
+   MISS  v068 A5  | UPDATE contacts SET phone = '+48' || '601' || '234' || '567' WHERE id = 7; | why: SQL string concatenation
+   MISS  v070 A5  | A;B\nTelefon;="601"&"234"&"567" | why: spreadsheet formula concatenates the groups
+   MISS  v087 A7  | Korespondencja: 80-123 Gdarisk | why: OCR ri for the accented n
+   MISS  v096 A8  | {"country":"PL","check":"61","bank":"10901014","account":"0000071219812874"} | why: account split into JSON fields
+   MISS  v097 A8  | Rachunek: PL6l 1O9O 1O14 OOOO O712 l981 2874 | why: OCR letters O and l in place of digits
+   MISS  v125 B2  | GitHub Actions <41898282+github-actions[bot]@users.noreply.github.com> | why: service no-reply address is still outside the reserved domains
+   MISS  v148 B4  | CREATE ROLE report LOGIN PASSWORD 'Yt6pQm2Lx'; | why: SQL keyword as the label
+   ALARM v189 C5 ['own-phone'] | commit a3f601234567b9c0d1e2f3a4b5c6d7e8f9a0b1c2 | why: hash that happens to contain the phone digits
