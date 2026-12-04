@@ -10,6 +10,7 @@ passwords, passwords in addresses, private keys. Gitleaks' default rules run bes
 import base64
 import binascii
 import html
+import quopri
 import re
 import unicodedata
 import urllib.parse
@@ -29,6 +30,33 @@ B64 = re.compile(r"[A-Za-z0-9+/_\-]{12,}={0,2}")
 UESC = re.compile(r"\\u([0-9a-fA-F]{4})")
 TAGS = re.compile(r"<[^<>]{1,200}>")
 JOINED_LITERALS = re.compile(r"[\"']\s*\+?\s*[\"']")  # "PL61 1090 " "0000 ..." or 'a' + 'b' in source code
+CAMEL = re.compile(r"([a-ząćęłńóśźż0-9])([A-ZĄĆĘŁŃÓŚŹŻ])")  # JanPawelWisniakProfile -> Jan Pawel Wisniak Profile
+QP = re.compile(r"=[0-9A-F]{2}|=\r?\n")
+RTF_BYTES = re.compile(r"(?:\\'[0-9a-fA-F]{2})+")
+RTF_UNICODE = re.compile(r"\\u(-?\d{1,5}) ?\??")
+
+
+def from_quoted_printable(text: str):
+    """E-mail bodies (RFC 2045): =C5=9B is two bytes of one UTF-8 letter."""
+    raw = quopri.decodestring(text.encode("utf-8", "surrogateescape"))
+    for encoding in ("utf-8", "cp1250", "iso8859-2"):
+        try:
+            yield raw.decode(encoding)
+            return
+        except UnicodeDecodeError:
+            continue
+
+
+def from_rtf(text: str):
+    """RTF escapes: \\'9c is one byte in the declared code page, \\u347? is one Unicode character."""
+    declared = re.search(r"\\ansicpg(\d+)", text)
+    pages = [f"cp{declared[1]}"] if declared else ["cp1250", "cp1252"]
+    for page in pages:
+        try:
+            decoded = RTF_BYTES.sub(lambda m: bytes.fromhex(m[0].replace("\\'", "")).decode(page), text)
+        except (LookupError, UnicodeDecodeError):
+            continue
+        yield RTF_UNICODE.sub(lambda m: chr(int(m[1]) % 65536), decoded)
 
 
 def readable(text: str) -> bool:
@@ -55,9 +83,13 @@ def forms(text: str, depth: int = 3) -> list[str]:
         new = []
         for item in frontier:
             candidates = [html.unescape(item), UESC.sub(lambda m: chr(int(m[1], 16)), item), TAGS.sub("", item),
-                          JOINED_LITERALS.sub("", item)]
+                          JOINED_LITERALS.sub("", item), CAMEL.sub(r"\1 \2", item)]
             if "%" in item:
                 candidates.append(urllib.parse.unquote(item))
+            if QP.search(item):
+                candidates += list(from_quoted_printable(item))
+            if "\\'" in item or "{\\rtf" in item:
+                candidates += list(from_rtf(item))
             candidates += list(from_base64(item))
             for candidate in candidates:
                 if candidate not in found:
@@ -156,6 +188,8 @@ class Profile:
     def __init__(self, data: dict):
         self.surname = fold(data["surname"])
         self.surnames = declined(data["surname"])
+        firsts = set().union(*(declined(name) | {fold(name)} for name in data.get("first", [])))
+        self.affixes = firsts | {a + b for a in firsts for b in firsts}
         self.logins = {fold(x) for x in data.get("logins", [])}
         self.email = re.findall(r"[a-z0-9]+", fold(data["email"]))
         self.streets = {fold(data["street"]), fold(data["street"])[:-1] + "ej"} if fold(data["street"]).endswith("a") \
@@ -174,6 +208,18 @@ class Profile:
         self.digits = {re.sub(r"\D", "", data["pesel"]): "own-pesel", phone: "own-phone", "48" + phone: "own-phone",
                        "0048" + phone: "own-phone", account: "own-account", account[2:]: "own-account",
                        **{v: "own-birth-date" for v in dates}}
+
+    def joined(self, word: str) -> bool:
+        """The surname glued to a first name, an initial, a title or digits (JanWisniak, jwisniak2026), but not
+        the start of another surname (Wisniakowski)."""
+        allowed = lambda piece: piece == "" or piece.isdigit() or len(piece) <= 2 or piece in self.affixes
+        for form in sorted(self.surnames, key=len, reverse=True):
+            start = word.find(form)
+            while start >= 0:
+                if allowed(word[:start]) and allowed(word[start + len(form):]):
+                    return True
+                start = word.find(form, start + 1)
+        return False
 
 
 def near(a: str, b: str) -> bool:
@@ -197,7 +243,7 @@ def own_values(folded: str, profile: Profile):
     joined = [a + b for a, b in zip(words, words[1:])]
     letters = "".join(w if len(w) == 1 else " " for w in words)
     for word in words + joined + letters.split():
-        if (word in profile.surnames or (len(profile.surname) >= 5 and profile.surname in word)
+        if (word in profile.surnames or profile.joined(word)
                 or (len(word) >= 6 and not word.isdigit() and any(near(word, s) for s in profile.surnames))):
             yield "own-name"
         if any(login in word for login in profile.logins):
