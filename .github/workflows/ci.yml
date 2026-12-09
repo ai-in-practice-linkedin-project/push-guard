@@ -52,6 +52,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Verify shared orchestrator files
+        shell: pwsh
+        run: ./scripts/sync-orchestrator.ps1 -Mode check
+
       - name: Check structure
         shell: pwsh
         run: ./scripts/check-structure.ps1
