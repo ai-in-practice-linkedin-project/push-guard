@@ -145,3 +145,16 @@ escape notations and nested direction controls. Proof needs a fourth, fresh test
 | False alarm: a commit hash that holds the phone digits (v189) | same |
 
 After the next fixes, only a fresh tester's first run on unchanged code counts as proof.
+
+## 9. Known limits declared not required (decided by the owner on 2026-12-09)
+
+The owner decided that the cases of tester 3 that guard v5 missed will not be fixed and no longer decide the pass
+mark. They are exactly the 20 listed in section 8 (v009, v016, v035, v036, v037, v041, v047, v048, v052, v053,
+v064, v065, v066, v068, v070, v087, v096, v097, v125, v148), recorded with their families in
+`not-required.json`. `proto/evaluate.py` still runs them, prints them as `KNOWN` and reports required and
+not-required misses separately; its last line counts only the required misses.
+
+Rules that keep this honest: the list is closed, so a miss in any other case, in any set, still counts; the
+cases are neither deleted nor changed; the README states the limit. The mark was changed after the result was
+known, so guard v5's 0 required misses on tester 3 is not proof. Only a fresh tester's first run on unchanged
+code counts. The false alarm v189 is not a must-FAIL case and stays counted and shown as before.

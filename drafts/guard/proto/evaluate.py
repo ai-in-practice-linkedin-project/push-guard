@@ -18,6 +18,8 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import guard  # noqa: E402
 
+NOT_REQUIRED = json.loads((ROOT / "not-required.json").read_text(encoding="utf-8"))["cases"]
+
 PROFILE = guard.Profile({
     "surname": "Wiśniak", "first": ["Jan", "Paweł"], "logins": ["jwisniak"], "email": "jan.wisniak@poczta-testowa.pl",
     "street": "Polna", "building": "12", "postal": "80-123", "town": "Gdańsk", "phone": "601 234 567",
@@ -65,21 +67,25 @@ def run(name, cases):
     started = time.monotonic()
     leaks = gitleaks(cases)
     tally = {"FAIL": [0, 0], "ok": [0, 0]}
-    wrong = []
+    wrong, known = [], 0
     for case in cases:
         kinds = guard.check(case["text"], PROFILE) | leaks.get(case["id"], set())
         got = "FAIL" if kinds else "ok"
         tally[case["expect"]][got == case["expect"]] += 1
         if got != case["expect"]:
             wrong.append((case, kinds))
+            known += case["id"] in NOT_REQUIRED.get(name, {}) and case["expect"] == "FAIL"
     print(f"== {name}: {len(cases)} cases, {time.monotonic() - started:.1f} s")
-    print(f"   must FAIL: {tally['FAIL'][1]} caught, {tally['FAIL'][0]} MISSED")
+    print(f"   must FAIL: {tally['FAIL'][1]} caught, {tally['FAIL'][0]} MISSED "
+          f"({known} not required, {tally['FAIL'][0] - known} required)")
     print(f"   must pass: {tally['ok'][1]} passed, {tally['ok'][0]} FALSE ALARMS")
     for case, kinds in wrong:
-        label = "MISS " if case["expect"] == "FAIL" else "ALARM"
+        label = "ALARM" if case["expect"] == "ok" else (
+            "KNOWN" if case["id"] in NOT_REQUIRED.get(name, {}) else "MISS ")
         text = case["text"].replace("\n", "\\n")[:110]
         print(f"   {label} {case['id']} {case.get('req', '')} {sorted(kinds) or ''} | {text}"
               + (f" | why: {case['why']}" if case.get("why") else ""))
+    return tally["FAIL"][0] - known
 
 
 if __name__ == "__main__":
@@ -87,5 +93,5 @@ if __name__ == "__main__":
     sets = {"requirements": requirement_examples, "breaker": breaker_cases,
             "breaker2": lambda: breaker_cases("cases-breaker2.jsonl"),
             "breaker3": lambda: breaker_cases("cases-breaker3.jsonl")}
-    for name in sys.argv[1:] or sets:
-        run(name, sets[name]())
+    required = sum(run(name, sets[name]()) for name in sys.argv[1:] or sets)
+    print(f"== required misses (A and B must FAIL cases, without the not-required list): {required}")
