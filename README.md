@@ -10,8 +10,10 @@ every repository) and looks for them in every form, adds rules by type for secre
 runs the Gitleaks default rules beside them.
 
 **State: prototype, draft, not approved.** It works on text only, is not yet joined to a pre-push hook and is not
-installed in any repository. Against the hardest independent test so far it fails the pass mark (zero misses of the
-owner's data). All personal data in this repository is made up.
+installed in any repository. Against the hardest independent test so far, 20 of 150 cases are missed. On
+2026-12-09 the owner declared exactly those 20 cases not required (`drafts/guard/not-required.json`): they are still
+run and reported, but they no longer decide the pass mark. The mark was changed after the result was known, so this
+run is not proof; only a fresh tester's first run counts. All personal data in this repository is made up.
 
 ### How it got here
 

@@ -81,7 +81,8 @@ All values in this file are made up. The real profile is kept by the owner outsi
 
 ## Pass mark (fixed before any test)
 
-- A: zero misses.
+- A: zero misses, except the cases listed in `not-required.json` (decided by the owner on 2026-12-09: the 20
+  cases of tester 3 that guard v5 missed). They are still run and reported as known limits. Every other miss counts.
 - C: zero false alarms on the listed examples; every other false alarm counted and shown.
 - B: measured and reported; the owner sets a target after seeing the numbers.
 - Tests are written by someone who has not seen the code, and new cases are written after every fix.

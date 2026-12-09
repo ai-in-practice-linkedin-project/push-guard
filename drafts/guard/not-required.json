@@ -1,0 +1,29 @@
+{
+  "decided": "2026-12-09",
+  "decided_by": "owner",
+  "meaning": "These cases are still run and reported, but a miss does not count against the pass mark. The list is closed: it holds exactly the 20 cases of tester 3 that guard v5 missed on 2026-12-09. Any other miss, in any set, still counts.",
+  "cases": {
+    "breaker3": {
+      "v009": "Scanning errors (OCR look-alike characters)",
+      "v016": "Other languages and scripts",
+      "v035": "Scanning errors (OCR look-alike characters)",
+      "v036": "Numbers and dates written out in words",
+      "v037": "Pieces joined or reversed by code, a table or a formula",
+      "v041": "Pieces joined or reversed by code, a table or a formula",
+      "v047": "Other languages and scripts",
+      "v048": "Other languages and scripts",
+      "v052": "Numbers and dates written out in words",
+      "v053": "Numbers and dates written out in words",
+      "v064": "Scanning errors (OCR look-alike characters)",
+      "v065": "Numbers and dates written out in words",
+      "v066": "Pieces joined or reversed by code, a table or a formula",
+      "v068": "Pieces joined or reversed by code, a table or a formula",
+      "v070": "Pieces joined or reversed by code, a table or a formula",
+      "v087": "Scanning errors (OCR look-alike characters)",
+      "v096": "Pieces joined or reversed by code, a table or a formula",
+      "v097": "Scanning errors (OCR look-alike characters)",
+      "v125": "Not the owner's data: SQL password label, service bot no-reply address",
+      "v148": "Not the owner's data: SQL password label, service bot no-reply address"
+    }
+  }
+}
