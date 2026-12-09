@@ -9,7 +9,7 @@ $agents = @('agents/github-agent.md')
 $files = @('AGENTS.md','CLAUDE.md','.gemini/settings.json','README.md','CHANGELOG.md','SOURCES.md','TEMPLATE_VERSION','.gitignore','LICENSE',
     '.env.example','docs/adr/0001-standard-tooling-and-offline-ci.md','templates/SPEC_TEMPLATE.md',
     'templates/VERSION_NOTES.md','scripts/check-structure.ps1','.github/workflows/ci.yml',
-    '.github/PULL_REQUEST_TEMPLATE.md')
+    '.github/PULL_REQUEST_TEMPLATE.md','orchestrator.lock','scripts/sync-orchestrator.ps1','deliverables/git-github.md')
 # The template itself also carries the generator.
 if (Test-Path -LiteralPath (Join-Path $root 'bootstrap.ps1')) {
     $agents += 'agents/project-generator-agent.md'
