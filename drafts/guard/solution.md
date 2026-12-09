@@ -136,7 +136,7 @@ escape notations and nested direction controls. Proof needs a fourth, fresh test
 | Item | State of proof |
 |---|---|
 | Another person's e-mail passes when the domain ends in `.md`, `.py` or `.zip`: these are treated as file names | confirmed: `examples/test-runs/14-email-file-endings-gap-guard-v5.txt` |
-| E-mails in commit author, committer or tagger fields pass the earlier hook | reported by a follow-up session; its test was not saved and has not been repeated |
+| Names and e-mail addresses in commit author, committer or tagger fields pass the earlier hook | confirmed by real pushes: `examples/test-runs/15-commit-identity-fields-earlier-hook.txt` |
 | Tester 3: values joined or reversed by code, tables or formulas (v037, v041, v066, v068, v070, v096) | `examples/test-runs/11-guard-v5-all-sets.txt` |
 | Tester 3: scanning errors (v009, v035, v064, v087, v097) | same |
 | Tester 3: numbers and dates in words (v036, v052, v053, v065) | same |
@@ -144,4 +144,5 @@ escape notations and nested direction controls. Proof needs a fourth, fresh test
 | Tester 3: an SQL password (v148) and a bot's no-reply address (v125); whether the latter must fail is the owner's call | same |
 | False alarm: a commit hash that holds the phone digits (v189) | same |
 
-After the next fixes, only a fresh tester's first run on unchanged code counts as proof.
+After the next fixes, only a fresh tester's first run on unchanged code counts as proof. A proposed fix order and
+pass mark, not yet agreed, are in `drafts/guard/plan-next-round.md`.

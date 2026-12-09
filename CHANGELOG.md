@@ -12,6 +12,9 @@ Project created from AI Chat Blueprint 0.4.0.
 - Test cases of three independent testers (160, 200 and 250 cases) and the raw output of every run.
 - Guard v5 (`29153e15`): reads escapes of Python, JavaScript, CSS and LaTeX and the right-to-left override;
   `escapes.py` (generated variants) and `compare_versions.py` added.
+- Proposed plan for the next round (`drafts/guard/plan-next-round.md`, not yet agreed), with
+  `identity_fields.py`, `measure_open_items.py`, `probe_candidates.py` and their raw output (test runs 15 to 17).
+  Guard code unchanged.
 
 ### Architectural rationale
 - The guard knows the owner's values and searches for them in every form instead of guessing what private data
@@ -31,3 +34,5 @@ Project created from AI Chat Blueprint 0.4.0.
   on an escaped emoji beside quoted-printable; 20 misses and the false alarm stay open (section 7).
 - Open: another person's e-mail passes guard v5 when the domain ends in `.md`, `.py` or `.zip`; all open items for
   the next round are listed in `drafts/guard/solution.md`, section 8.
+- Open, now confirmed by real pushes: names and e-mail addresses in commit author, committer and tagger fields pass
+  the earlier hook.

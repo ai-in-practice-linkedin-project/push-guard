@@ -61,7 +61,9 @@ py -3 -I -B -X utf8 proto/escapes.py
 `evaluate.py` takes set names (`requirements`, `breaker`, `breaker2`, `breaker3`); without names it runs them all.
 `compare_versions.py <older guard.py>` runs an older and the current guard side by side on the same real files.
 `realfiles.py` measures false alarms on temporary copies of the repositories under `C:/projects/ai-in-practice`
-and prints counts only, never values.
+and prints counts only, never values. `identity_fields.py` pushes made-up identities through the earlier hook;
+`measure_open_items.py` and `probe_candidates.py` (both take the folder of repositories) measure what candidate
+fixes would cost, again as counts only. The proposed next round is in `drafts/guard/plan-next-round.md`.
 
 How the work is measured:
 

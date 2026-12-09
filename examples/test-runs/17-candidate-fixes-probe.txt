@@ -1,0 +1,125 @@
+guard.py unchanged on disk; 2339 known cases; 651 real file versions (counts only)
+
+== A. drop .md .py .zip from the file endings
+   right  expected FAIL today ok   candidate FAIL  Kontakt: anna.nowak@firma-testowa.md
+   right  expected FAIL today ok   candidate FAIL  anna.nowak@firma-testowa.py
+   right  expected FAIL today ok   candidate FAIL  ion.popa@mail-testowy.zip
+   WRONG  expected ok   today ok   candidate FAIL  logo@2x.zip
+   WRONG  expected ok   today ok   candidate FAIL  myapp@2.0.1.zip
+   WRONG  expected ok   today ok   candidate FAIL  docs/api@v2.md
+   WRONG  expected ok   today ok   candidate FAIL  backup@2026-12-04.zip
+   WRONG  expected ok   today ok   candidate FAIL  types@3.11.py
+   WRONG  expected ok   today ok   candidate FAIL  ranking@final.md
+   WRONG  expected ok   today ok   candidate FAIL  icons@dark.zip
+   WRONG  expected ok   today ok   candidate FAIL  result = weights @ self.py
+   known cases: newly caught 0 []
+   known cases: new false alarms 0 []
+   known cases: no longer caught 0 []
+   real file versions with a new finding: 0
+
+== B. as A, but a version before the ending, or spaces round @, still mean a file
+   right  expected FAIL today ok   candidate FAIL  Kontakt: anna.nowak@firma-testowa.md
+   right  expected FAIL today ok   candidate FAIL  anna.nowak@firma-testowa.py
+   right  expected FAIL today ok   candidate FAIL  ion.popa@mail-testowy.zip
+   right  expected ok   today ok   candidate ok    logo@2x.zip
+   right  expected ok   today ok   candidate ok    myapp@2.0.1.zip
+   right  expected ok   today ok   candidate ok    docs/api@v2.md
+   right  expected ok   today ok   candidate ok    backup@2026-12-04.zip
+   right  expected ok   today ok   candidate ok    types@3.11.py
+   WRONG  expected ok   today ok   candidate FAIL  ranking@final.md
+   WRONG  expected ok   today ok   candidate FAIL  icons@dark.zip
+   right  expected ok   today ok   candidate ok    result = weights @ self.py
+   known cases: newly caught 0 []
+   known cases: new false alarms 0 []
+   known cases: no longer caught 0 []
+   real file versions with a new finding: 0
+
+== C. SQL password after CREATE, ALTER or SET PASSWORD
+   right  expected FAIL today ok   candidate FAIL  CREATE ROLE report LOGIN PASSWORD 'Yt6pQm2Lx';
+   right  expected FAIL today ok   candidate FAIL  ALTER USER app WITH ENCRYPTED PASSWORD 'Zk9q-Lm2x';
+   right  expected FAIL today ok   candidate FAIL  CREATE USER 'app'@'%' IDENTIFIED BY 'Qw8!rt2Lm';
+   right  expected FAIL today ok   candidate FAIL  alter role r\n  with login\n  password 'mN4$kPq9';
+   right  expected FAIL today ok   candidate FAIL  SET PASSWORD FOR 'app'@'%' = 'Qw8!rt2Lm';
+   right  expected ok   today ok   candidate ok    CREATE ROLE report LOGIN PASSWORD 'changeme';
+   right  expected ok   today ok   candidate ok    ALTER ROLE r PASSWORD NULL;
+   right  expected ok   today ok   candidate ok    CREATE USER app IDENTIFIED BY :password;
+   right  expected ok   today ok   candidate ok    CREATE USER app IDENTIFIED BY '<your-password>';
+   right  expected ok   today ok   candidate ok    CREATE ROLE report LOGIN PASSWORD '${DB_PASSWORD}';
+   right  expected ok   today ok   candidate ok    To create user accounts, type your password 'carefully'.
+   right  expected ok   today ok   candidate ok    Each row is identified by 'order_id'.
+   WRONG  expected ok   today FAIL candidate FAIL  SET password_encryption = 'scram-sha-256';
+   known cases: newly caught 1 ['tester 3 v148']
+   known cases: new false alarms 0 []
+   known cases: no longer caught 0 []
+   real file versions with a new finding: 0
+
+== D. literals joined by || & . too
+   right  expected FAIL today ok   candidate FAIL  SET phone = '+48' || '601' || '234' || '567';
+   right  expected FAIL today ok   candidate FAIL  Telefon;="601"&"234"&"567"
+   right  expected FAIL today ok   candidate FAIL  $t = '601' . '234' . '567';
+   right  expected FAIL today ok   candidate FAIL  t = '601' .. '234' .. '567'
+   WRONG  expected FAIL today ok   candidate ok    t = concat('601', '234', '567')
+   right  expected ok   today ok   candidate ok    SET code = '601' || '234' || '568';
+   known cases: newly caught 2 ['tester 3 v068', 'tester 3 v070']
+   known cases: new false alarms 0 []
+   known cases: no longer caught 0 []
+   real file versions with a new finding: 0
+
+== E. the owner's long numbers backwards
+   right  expected FAIL today ok   candidate FAIL  pesel = "34321307098"[::-1]
+   right  expected FAIL today ok   candidate FAIL  const t = '765432106'.split('').reverse()
+   WRONG  expected FAIL today ok   candidate ok    ['567', '234', '601'].reverse().join(' ')
+   right  expected ok   today ok   candidate ok    id 765432107
+   known cases: newly caught 1 ['tester 3 v041']
+   known cases: new false alarms 0 []
+   known cases: no longer caught 0 []
+   real file versions with a new finding: 0
+
+== F. account split into bank code and account number
+   right  expected FAIL today ok   candidate FAIL  {"check":"61","bank":"10901014","account":"0000071219812874"}
+   right  expected FAIL today ok   candidate FAIL  bank,10901014\nnumber,0000071219812874
+   right  expected ok   today ok   candidate ok    {"account":"0000071219812874"}
+   right  expected ok   today ok   candidate ok    {"bank":"10901015","account":"0000071219812874"}
+   known cases: newly caught 1 ['tester 3 v096']
+   known cases: new false alarms 0 []
+   known cases: no longer caught 0 []
+   real file versions with a new finding: 0
+
+== G. CJK date characters as separators
+   right  expected FAIL today ok   candidate FAIL  生日：1989年7月3日
+   right  expected FAIL today ok   candidate FAIL  1989年07月03日
+   right  expected ok   today ok   candidate ok    1989年7月4日
+   right  expected ok   today ok   candidate ok    2019年7月3日
+   known cases: newly caught 1 ['tester 3 v048']
+   known cases: new false alarms 0 []
+   known cases: no longer caught 0 []
+   real file versions with a new finding: 0
+
+== H. scanning errors in digits
+   right  expected FAIL today ok   candidate FAIL  PESEL: 89O7O3l2343
+   right  expected FAIL today ok   candidate FAIL  kom. 6O1-234-567
+   right  expected FAIL today ok   candidate FAIL  Rachunek: PL6l 1O9O 1O14 OOOO O712 l981 2874
+   WRONG  expected FAIL today ok   candidate ok    kom. 60I 2З4 567
+   right  expected ok   today ok   candidate ok    kom. 6O1-234-568
+   right  expected ok   today ok   candidate ok    oil 2019, lot 3
+   right  expected ok   today ok   candidate ok    Olo 7, sala 12
+   known cases: newly caught 3 ['tester 3 v035', 'tester 3 v064', 'tester 3 v097']
+   known cases: new false alarms 0 []
+   known cases: no longer caught 0 []
+   real file versions with a new finding: 0
+
+== I. scanning errors in letters
+   right  expected FAIL today ok   candidate FAIL  1. VVi5niak Jan
+   right  expected FAIL today ok   candidate FAIL  Korespondencja: 80-123 Gdarisk
+   WRONG  expected FAIL today ok   candidate ok    Wisrliak Jan
+   right  expected ok   today ok   candidate ok    80-124 Gdarisk
+   right  expected ok   today ok   candidate ok    Marian Nowak, ul. Leśna 5
+   known cases: newly caught 2 ['tester 3 v009', 'tester 3 v087']
+   known cases: new false alarms 0 []
+   known cases: no longer caught 0 []
+   real file versions with a new finding: 0
+
+== a commit hash that holds one of the owner's digit values by chance (upper bound per 40-sign hash)
+   own-phone: at most 1 in 2,139,619,560
+   own-birth-date: at most 1 in 109,557
+   own-pesel: at most 1 in 586,406,201,481
