@@ -1,0 +1,15 @@
+{
+  "surname": "Wiśniak",
+  "first": ["Jan", "Paweł"],
+  "logins": ["jwisniak"],
+  "email": "jan.wisniak@poczta-testowa.pl",
+  "street": "Polna",
+  "building": "12",
+  "postal": "80-123",
+  "town": "Gdańsk",
+  "phone": "601 234 567",
+  "account": "PL61 1090 1014 0000 0712 1981 2874",
+  "birth": [1989, 7, 3],
+  "pesel": "89070312343",
+  "identities": ["Build Robot <robot@builds-testowe.pl>"]
+}

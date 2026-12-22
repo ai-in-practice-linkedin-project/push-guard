@@ -9,7 +9,8 @@ The guard is a program, not an agent: a Python script that reads the text about 
 every repository) and looks for them in every form, adds rules by type for secrets and other people's data, and
 runs the Gitleaks default rules beside them.
 
-**State: prototype, draft, not approved.** It works on text only, is not yet joined to a pre-push hook and is not
+**State: v0.1, approved by the owner on 2026-12-22.** The guard is joined to the pre-push command described below;
+that command was tested only by its author and has not yet been run by a fresh tester. It is a command, not a hook, and is not
 installed in any repository. Against the hardest independent test so far, 20 of 150 cases are missed. On
 2026-12-09 the owner declared exactly those 20 cases not required (`drafts/guard/not-required.json`): they are still
 run and reported, but they no longer decide the pass mark. The mark was changed after the result was known, so this
@@ -75,6 +76,38 @@ Project rules as for every blueprint project: raw inputs go to `sources/` and `S
 `drafts/`; after the owner's approval a version is frozen in `versions/`, recorded in `CHANGELOG.md` and copied to
 `deliverables/`.
 
+## Pre-push command
+
+Approved version: **v0.1** (files in `deliverables/`, frozen in `versions/v0.1/`). After the Gitleaks history scan
+and before `git push`, the GitHub agent runs this from the root of the repository that is about to be pushed,
+locally and without network:
+
+```powershell
+py -3 -I -B -X utf8 <push-guard folder>\deliverables\prepush.py --remote origin --ref <branch or tag to push>
+```
+
+- The last line is the answer: `<ok>` or `FAIL`. Only `<ok>` allows the push. A `FAIL` report names the kind of
+  finding, the file or object, the commit and the SHA-256 of the content, never the value.
+- Run `git fetch` or `git pull` first: the command checks the ref name and every commit, file version, file name
+  and author, committer and tagger field that the remote named by `--remote` does not have yet. For a first
+  publication or a public release add `--all`: the whole history of the ref is checked.
+- The owner's profile is `.push-guard\profile.json` in the owner's home folder. The command finds it by itself; the
+  agent never opens, prints, copies or sends it. `--profile <full path>` or the `PUSH_GUARD_PROFILE` environment
+  variable names another place outside every repository. Without a profile the answer is `FAIL`.
+- Needs Python 3.11 or newer and Gitleaks 8.30.1 on the `PATH`.
+
+The owner's profile, once: the owner copies `deliverables/profile.example.json` to `.push-guard\profile.json` in
+the home folder and replaces the made-up values with the real ones. `identities` lists every `Name <address>`
+that may stand as author, committer or tagger of a commit, exactly as Git writes it (for example the owner's
+GitHub no-reply identity); any other identity is a finding.
+
+Only the owner releases a false alarm or approves an unreadable file, in the same folder: `released.txt` holds one
+line `kind sha256` per released finding, `approved.txt` one line starting with the sha256 of a picture or other
+unreadable file. Kind and sha256 are those of the `FAIL` report.
+
+A push of this repository itself answers `FAIL`: its test cases hold made-up personal data and secrets on purpose.
+Known limits of v0.1 are in `versions/v0.1/VERSION_NOTES.md`.
+
 ## Supported assistants
 
 The rules are in `AGENTS.md`. Codex reads it directly; `CLAUDE.md` imports it for Claude Code and
@@ -115,9 +148,9 @@ sources/                raw inputs, never edited
   earlier-hook/         the earlier pre-push hook (the scripts that measured it are in Git history)
 drafts/                 working drafts of the next version
   guard/                requirements.md, solution.md, cases-*.jsonl (made-up test cases)
-    proto/              guard.py and its test programs
+    proto/              guard.py, prepush.py and their test programs
 versions/               frozen vX.Y snapshots with notes
-deliverables/           current approved documents
+deliverables/           approved guard v0.1 (guard.py, prepush.py, profile.example.json) and the shared git-github.md
 examples/               verified outputs
   test-runs/            raw output of every test run, numbered in order
 scripts/                check-structure.ps1
