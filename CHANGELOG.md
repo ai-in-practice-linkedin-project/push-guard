@@ -26,6 +26,9 @@ Project created from AI Chat Blueprint 0.4.0.
 - Guard v5 (`29153e15`): reads escapes of Python, JavaScript, CSS and LaTeX and the right-to-left override;
   `escapes.py` (generated variants) and `compare_versions.py` added.
 
+- The copy of the shared Git procedure, the GitHub agent, `orchestrator.lock` and the sync script are removed:
+  this project holds no Git or GitHub rules (ADR-0009).
+
 ### Architectural rationale
 - The guard knows the owner's values and searches for them in every form instead of guessing what private data
   looks like; secrets and other people's data are found by type and by the Gitleaks default rules (ADR-0004).
