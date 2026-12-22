@@ -105,6 +105,10 @@ Only the owner releases a false alarm or approves an unreadable file, in the sam
 line `kind sha256` per released finding, `approved.txt` one line starting with the sha256 of a picture or other
 unreadable file. Kind and sha256 are those of the `FAIL` report.
 
+Scope of v0.1 for other people's data: valid PESEL numbers and Polish IBANs, e-mail addresses, labelled passwords,
+private keys and the secrets of Gitleaks' default rules. Other people's names, phone numbers, addresses and birth
+dates are not detected; adding them needs new requirements and tests.
+
 A push of this repository itself answers `FAIL`: its test cases hold made-up personal data and secrets on purpose.
 Known limits of v0.1 are in `versions/v0.1/VERSION_NOTES.md`.
 
