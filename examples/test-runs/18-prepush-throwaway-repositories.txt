@@ -1,0 +1,34 @@
+Pre-push command (drafts/guard/proto/prepush.py) with guard v5 (29153e15), 2026-12-22.
+Command, from drafts/guard: py -3 -I -B -X utf8 -u proto/test_prepush.py
+Real runs in throwaway repositories with a bare remote; made-up profile (drafts/guard/profile.example.json).
+Written by the author of prepush.py: shows that the parts are joined, proves nothing.
+
+ok   ordinary push passes
+ok   nothing new to push passes
+ok   name in a file
+ok   PESEL in a commit message
+ok   login in the branch name
+ok   name in a file name
+ok   owner as author and committer
+ok   an identity the profile does not list
+ok   value added and removed before the push
+ok   name split over runs in a Word file
+ok   a picture is unreadable
+ok   the owner approved that picture
+ok   a word one letter from the surname
+ok   the owner released that false alarm
+ok   a service token
+ok   what the remote already has is not checked again
+ok   --all checks the whole history
+ok   name in a tag message
+ok   profile inside a repository
+ok   profile missing
+ok   profile without a PESEL
+ok   no profile in the home folder
+ok   profile found in the home folder
+ok   release file found beside the profile
+== 24 runs, 0 wrong
+
+First run of the same day, before one fix: 20 of 21 right. The run "a service token" ended in FAIL with
+"GUARD FAILED: Gitleaks skipped an item" instead of a finding: Gitleaks logged that one of two matching rules
+takes precedence, and the reading copied from the earlier hook treated that as an item that was not read.

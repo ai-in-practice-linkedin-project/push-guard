@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.2 - 2026-12-22
+
+The pre-push command runs without any data of the owner (`--no-profile`, ADR-0008) and then finds personal data
+and secrets by type only; a profile is optional and may give only some fields. The frozen snapshot is
+`versions/v0.2/`; the files to run are in `deliverables/`. Known limits are in `versions/v0.2/VERSION_NOTES.md`.
+
+## v0.1 - 2026-12-22
+
+First approved version: guard v5 (`29153e15`) joined to the pre-push command `prepush.py`, which reads everything
+a push would send, including author, committer and tagger fields (ADR-0007). The frozen snapshot is
+`versions/v0.1/`; the files to run are in `deliverables/`. The pre-push command was tested only by its author;
+known limits are in `versions/v0.1/VERSION_NOTES.md`.
+
 ## Unreleased
 
 ### Version delta

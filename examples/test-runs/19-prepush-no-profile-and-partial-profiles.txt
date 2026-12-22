@@ -1,0 +1,19 @@
+Pre-push command (drafts/guard/proto/prepush.py, state frozen as v0.2) with guard v5 (29153e15), 2026-12-22.
+Command, from drafts/guard: py -3 -I -B -X utf8 -u proto/test_prepush.py
+Real runs in throwaway repositories with a bare remote; made-up data only.
+Written by the author of prepush.py: shows that the modes work as described, proves nothing.
+
+The 24 runs of file 18, with "profile without a PESEL" replaced by "profile that gives nothing": all right.
+
+New runs:
+ok   name-only profile: the name
+ok   name-only profile: values it does not give pass
+ok   name-only profile: a PESEL is still found by type
+ok   no profile: ordinary push passes
+ok   no profile and a profile together
+ok   no profile: anyone's PESEL
+ok   no profile: anyone's e-mail
+ok   no profile: a name and a phone pass (stated limit)
+ok   no profile: an identity outside the example domains
+ok   no profile: the owner released that identity
+== 34 runs, 0 wrong

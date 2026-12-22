@@ -9,7 +9,9 @@ The guard is a program, not an agent: a Python script that reads the text about 
 every repository) and looks for them in every form, adds rules by type for secrets and other people's data, and
 runs the Gitleaks default rules beside them.
 
-**State: prototype, draft, not approved.** It works on text only, is not yet joined to a pre-push hook and is not
+**State: v0.2, approved by the owner on 2026-12-22.** It runs without any data of the owner (`--no-profile`) and
+then finds personal data and secrets by type only. The guard is joined to the pre-push command described below;
+that command was tested only by its author and has not yet been run by a fresh tester. It is a command, not a hook, and is not
 installed in any repository. Against the hardest independent test so far, 20 of 150 cases are missed. On
 2026-12-09 the owner declared exactly those 20 cases not required (`drafts/guard/not-required.json`): they are still
 run and reported, but they no longer decide the pass mark. The mark was changed after the result was known, so this
@@ -75,6 +77,45 @@ Project rules as for every blueprint project: raw inputs go to `sources/` and `S
 `drafts/`; after the owner's approval a version is frozen in `versions/`, recorded in `CHANGELOG.md` and copied to
 `deliverables/`.
 
+## Pre-push command
+
+Approved version: **v0.2** (files in `deliverables/`, frozen in `versions/v0.2/`). After the Gitleaks history scan
+and before `git push`, the GitHub agent runs this from the root of the repository that is about to be pushed,
+locally and without network:
+
+```powershell
+py -3 -I -B -X utf8 <push-guard folder>\deliverables\prepush.py --no-profile --remote origin --ref <branch or tag to push>
+```
+
+- The last line is the answer: `<ok>` or `FAIL`. Only `<ok>` allows the push. A `FAIL` report names the kind of
+  finding, the file or object, the commit and the SHA-256 of the content, never the value.
+- Run `git fetch` or `git pull` first: the command checks the ref name and every commit, file version, file name
+  and author, committer and tagger field that the remote named by `--remote` does not have yet. For a first
+  publication or a public release add `--all`: the whole history of the ref is checked.
+- `--no-profile` is the owner's decision of 2026-12-22 (ADR-0008): the guard holds none of the owner's data. It
+  finds by type: valid PESEL numbers and Polish IBANs, e-mail addresses, labelled passwords, private keys and the
+  secrets of Gitleaks' default rules, of anyone, the owner included. It does not look for the owner's name, login,
+  phone, address and birth date; the first report line says so.
+- Needs Python 3.11 or newer and Gitleaks 8.30.1 on the `PATH`.
+
+Only the owner releases a false alarm or approves an unreadable file, in `.push-guard` in the owner's home folder,
+outside every repository: `released.txt` holds one line `kind sha256` per released finding, `approved.txt` one
+line starting with the sha256 of a picture or other unreadable file. Kind and sha256 are those of the `FAIL`
+report. The address in the author, committer and tagger fields of a commit is checked too: an identity outside
+the example domains is an `email` finding until the owner releases that exact identity there.
+
+Optional: without `--no-profile` the command reads a profile, `.push-guard\profile.json` in the owner's home
+folder or the path in `--profile` or the `PUSH_GUARD_PROFILE` environment variable, in the form of
+`deliverables/profile.example.json`. A profile may give only some fields, for example the name alone; the guard
+then also looks for those values in every spelling, and `identities` lists the `Name <address>` identities that
+may stand in commits. The agent never opens, prints, copies or sends a profile.
+
+Other people's names, phone numbers, addresses and birth dates are not detected in any mode; adding them needs
+new requirements and tests.
+
+A push of this repository itself answers `FAIL` until its made-up test data is released: the test cases hold
+made-up personal data and secrets on purpose. Known limits of v0.2 are in `versions/v0.2/VERSION_NOTES.md`.
+
 ## Supported assistants
 
 The rules are in `AGENTS.md`. Codex reads it directly; `CLAUDE.md` imports it for Claude Code and
@@ -115,9 +156,9 @@ sources/                raw inputs, never edited
   earlier-hook/         the earlier pre-push hook (the scripts that measured it are in Git history)
 drafts/                 working drafts of the next version
   guard/                requirements.md, solution.md, cases-*.jsonl (made-up test cases)
-    proto/              guard.py and its test programs
+    proto/              guard.py, prepush.py and their test programs
 versions/               frozen vX.Y snapshots with notes
-deliverables/           current approved documents
+deliverables/           approved guard v0.2 (guard.py, prepush.py, profile.example.json) and the shared git-github.md
 examples/               verified outputs
   test-runs/            raw output of every test run, numbered in order
 scripts/                check-structure.ps1

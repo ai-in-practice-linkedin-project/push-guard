@@ -21,6 +21,8 @@ of the SHA-256 of `drafts/guard/proto/guard.py` as stored in Git (LF line ending
 | `12-escape-variants-on-guard-v4.txt` | `d1be0f50` | `escapes.py` | author of v5 | shows the new variants did fail before the fix |
 | `13-real-files-guard-v4-and-v5.txt` | `d1be0f50`, `29153e15` | copies of the owner's repositories | real files, made-up profile | `compare_versions.py`; counts only |
 | `14-email-file-endings-gap-guard-v5.txt` | `29153e15` | five made-up addresses that differ only in the domain ending | author of v5, checking a report | `.pl` and `.com` are caught; `.md`, `.py` and `.zip` pass |
+| `18-prepush-throwaway-repositories.txt` | `29153e15` with `prepush.py` | `test_prepush.py`, 24 real runs in throwaway repositories | author of `prepush.py` | shows the guard is joined to the reading of a push; not independent |
+| `19-prepush-no-profile-and-partial-profiles.txt` | `29153e15` with `prepush.py` of v0.2 | `test_prepush.py`, 34 real runs | author of `prepush.py` | adds `--no-profile` and profiles that give only some fields; not independent |
 
 The scripts that produced files 00 to 03 for the earlier hook ran only in the session folder layout. They were
 removed from the working tree and stay in Git history (commits `f34ac99` and `bd38340`).

@@ -158,3 +158,60 @@ Rules that keep this honest: the list is closed, so a miss in any other case, in
 cases are neither deleted nor changed; the README states the limit. The mark was changed after the result was
 known, so guard v5's 0 required misses on tester 3 is not proof. Only a fresh tester's first run on unchanged
 code counts. The false alarm v189 is not a must-FAIL case and stays counted and shown as before.
+
+## 10. Pre-push command: the guard joined to the reading of a push (2026-12-22)
+
+Until this step the guard checked only text handed to it by the test programs; nothing read a real push. The
+orchestrator's Git procedure v0.2 requires a pre-push command, so `proto/prepush.py` now joins the two parts:
+
+| Part | Source |
+|---|---|
+| Reading Git objects, Word, Excel, PowerPoint and ZIP files, unreadable content, the owner's approval and release files, the Gitleaks default rules with the check that every byte was read | the earlier hook (`sources/earlier-hook/prepush_scan.py`), copied unchanged but for one log message |
+| Finding the owner's values and other people's data | `proto/guard.py` (v5, `29153e15`), unchanged |
+| The profile | a JSON file outside every repository with the fields of `profile.example.json`: `.push-guard/profile.json` in the owner's home folder, or the path in `--profile` or the `PUSH_GUARD_PROFILE` environment variable. `released.txt` and `approved.txt` beside it are the owner's release and approval files |
+
+Decisions made while joining, each open to the owner's correction:
+
+1. **What is checked.** Exactly what the push would send: the ref name and every commit, tag, folder and file
+   version reachable from the ref that no remote-tracking ref of that remote has (`git rev-list --objects <ref>
+   --not --remotes=<remote>`). `--all` checks the whole history of the ref, for a first publication or a public
+   release. The earlier hook read the whole history on every push.
+2. **Identity fields.** Author, committer and tagger fields are read (the earlier hook let them through: plan for
+   the next round, section 1). An identity passes only when the profile lists exactly that `Name <address>` under
+   `identities`; any other is checked like text, so an unlisted address is an `email` finding.
+3. **Program, not hook.** The command is run by the GitHub agent before `git push`. Nothing is installed in any
+   repository.
+4. **Answer.** The last line is `<ok>` or `FAIL`. A report line names the kind of finding, the file or object, the
+   commit and the SHA-256 of the content, never the value; a file name that is itself a finding is hidden.
+5. **Self-test on every run.** Before reading the push the command checks that the guard reports the profile's own
+   name, PESEL, phone, e-mail, account, birth date and address, and that Gitleaks reports a made-up token.
+
+Fixed on the way: Gitleaks logs "skipping ... finding, ... rule takes precedence" when two rules match one value.
+The earlier hook treated that as an item that was not read and stopped without a report.
+
+Tests: `proto/test_prepush.py`, 24 real runs in throwaway repositories with the made-up profile
+(`examples/test-runs/18-prepush-throwaway-repositories.txt`). They were written by the author of `prepush.py`, so
+they show that the parts are joined; they are not proof. Proof needs a fresh tester who pushes for real.
+
+Changed the same day, on the owner's decisions (v0.2, ADR-0008): the owner wants none of their data in the guard;
+their name is public on GitHub and needs no protection; their commits carry GitHub's no-reply address.
+
+6. **No profile.** With `--no-profile` the guard holds none of the owner's data and finds only by type: PESEL
+   numbers, Polish IBANs, e-mail addresses, passwords, keys and tokens of anyone, the owner included. The owner's
+   name, login, phone, address and birth date are then not looked for, and the first report line says so.
+7. **Partial profile.** A profile may give any subset of the fields (for example the name alone); only what it
+   gives is looked for. A street needs its building and a postal code its town.
+8. **Identities without a profile.** No identity is listed, so an author, committer or tagger address outside the
+   example domains is an `email` finding until the owner releases that exact identity in `released.txt`.
+
+Tests after the change: 34 runs, all right (`examples/test-runs/19-prepush-no-profile-and-partial-profiles.txt`),
+again by the author of `prepush.py`.
+
+Known limits of the pre-push command:
+
+- Every limit of guard v5 stays (sections 8 and 9).
+- This project's own files hold made-up personal data and secrets on purpose, so the command answers `FAIL` on a
+  push of this repository until the owner releases those contents one by one (D4).
+- Remote-tracking refs must be current (`git fetch` or `git pull` first); stale ones only make the check wider.
+- A `Co-authored-by` line with an address outside the example domains is an `email` finding.
+- The time for a large first publication is not measured (D7).
