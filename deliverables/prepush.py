@@ -3,9 +3,15 @@
 Run it from the root of the repository that is about to be pushed, before `git push`:
 
     py -3 -I -B -X utf8 <this folder>/prepush.py [--remote origin] [--ref <branch or tag>] [--all]
-        [--profile <profile.json>] [--released <file>] [--approved <file>]
+        [--no-profile | --profile <profile.json>] [--released <file>] [--approved <file>]
 
-Without --profile the profile is the PUSH_GUARD_PROFILE environment variable or `.push-guard/profile.json` in the
+With --no-profile the guard holds none of the owner's data and finds only by type: PESEL numbers, Polish IBANs,
+e-mail addresses, passwords, keys and tokens of anyone, the owner included. It then does not look for the owner's
+name, login, phone, address and birth date, and no identity is listed: an author, committer or tagger address
+outside the example domains is a finding until the owner releases it. `released.txt` and `approved.txt` are then
+read from `.push-guard` in the owner's home folder.
+
+Without --no-profile and --profile the profile is the PUSH_GUARD_PROFILE environment variable or `.push-guard/profile.json` in the
 owner's home folder. Without --released and --approved, `released.txt` and `approved.txt` beside the profile are
 used when they exist. A release line is `kind sha256`; an approval line starts with the sha256 of the file.
 
@@ -74,6 +80,10 @@ IDENTITY = re.compile(rb"(?:author|committer|tagger) (.*) -?\d+ [+-]\d{4}")
 OWNER_FOLDER = ".push-guard"  # in the owner's home folder: profile.json and, optionally, released.txt and approved.txt
 PROFILE_KEYS = ("surname", "first", "logins", "email", "street", "building", "postal", "town", "phone", "account",
                 "birth", "pesel")
+# Fillers for the fields a profile does not give; load_profile switches each of them off again.
+NEUTRAL = {"surname": "x", "first": [], "logins": [], "email": "x@x.xx", "street": "x", "building": "x",
+           "postal": "0", "town": "x", "phone": "2", "account": "3", "birth": [2000, 1, 1], "pesel": "1"}
+DIGIT_KINDS = {"pesel": "own-pesel", "phone": "own-phone", "account": "own-account", "birth": "own-birth-date"}
 
 
 # ---------------------------------------------------------------- programs and settings
@@ -163,26 +173,40 @@ def load_profile(path: Path):
         raise Blocked("the profile is not a readable JSON file") from None
     if not isinstance(data, dict):
         raise Blocked("the profile is not a JSON object")
-    for key in PROFILE_KEYS:
-        if not data.get(key):
-            raise Blocked(f"the profile lacks: {key}")
-    for key in ("first", "logins"):
-        if not isinstance(data[key], list) or not all(isinstance(value, str) and value for value in data[key]):
-            raise Blocked(f"the profile's {key} is not a list of words")
-    birth = data["birth"]
-    if not (isinstance(birth, list) and len(birth) == 3 and all(type(part) is int for part in birth)):
-        raise Blocked("the profile's birth is not [year, month, day]")
-    for key in PROFILE_KEYS:
-        if key not in ("first", "logins", "birth") and not isinstance(data[key], str):
+    # The owner lists only what the guard is to look for: every field is optional.
+    given = {key: data[key] for key in PROFILE_KEYS if data.get(key)}
+    for key, value in given.items():
+        if key in ("first", "logins"):
+            if not isinstance(value, list) or not all(isinstance(word, str) and word for word in value):
+                raise Blocked(f"the profile's {key} is not a list of words")
+        elif key == "birth":
+            if not (isinstance(value, list) and len(value) == 3 and all(type(part) is int for part in value)):
+                raise Blocked("the profile's birth is not [year, month, day]")
+        elif not isinstance(value, str):
             raise Blocked(f"the profile's {key} is not text")
     identities = data.get("identities", [])
     if not isinstance(identities, list) or not all(isinstance(value, str) for value in identities):
         raise Blocked("the profile's identities is not a list of texts")
+    if not given and not identities:
+        raise Blocked("the profile is empty")
+    if ("street" in given) != ("building" in given) or ("postal" in given) != ("town" in given):
+        raise Blocked("the profile gives a street without a building or a postal code without a town, or the reverse")
     try:
-        profile = guard.Profile(data)
+        profile = guard.Profile({**NEUTRAL, **given})
     except Exception:
         raise Blocked("the profile could not be used") from None
-    return profile, data, {" ".join(value.split()) for value in identities}
+    # Switch off what the profile does not give, so that a neutral filler is never looked for.
+    if "surname" not in given:
+        profile.surname, profile.surnames = "", set()
+    if "email" not in given:
+        profile.email = ["\x00"]
+    if "street" not in given:
+        profile.streets = set()
+    if "postal" not in given:
+        profile.postal, profile.towns = "\x00", set()
+    absent = {kind for key, kind in DIGIT_KINDS.items() if key not in given}
+    profile.digits = {digits: kind for digits, kind in profile.digits.items() if kind not in absent}
+    return profile, given, {" ".join(value.split()) for value in identities}
 
 
 class Setup:
@@ -268,20 +292,38 @@ def secrets(setup: Setup, texts: list[str]) -> list[set]:
     return results
 
 
+def text_kinds(text: str, profile) -> set:
+    """The guard's findings in one text. Without a profile only the findings by type."""
+    if profile is not None:
+        return guard.check(text, profile)
+    found = set()
+    for form in guard.forms(text):
+        found.update(guard.by_type(guard.fold(form)))
+    return found
+
+
 def kinds_of(setup: Setup, profile, texts: list[str]) -> list[set]:
     """For each text the kinds of findings: the guard's own and Gitleaks' default rules."""
-    return [guard.check(text, profile) | leaks for text, leaks in zip(texts, secrets(setup, texts))]
+    return [text_kinds(text, profile) | leaks for text, leaks in zip(texts, secrets(setup, texts))]
 
 
-def check_canaries(setup: Setup, profile, data: dict):
-    """The profile's own values and a made-up secret must be reported. Silence would prove nothing."""
-    year, month, day = data["birth"]
-    own = {"own-name": f"{data['first'][0]} {data['surname']}", "own-pesel": data["pesel"],
-           "own-phone": data["phone"], "own-email": data["email"], "own-account": data["account"],
-           "own-birth-date": f"{day:02d}.{month:02d}.{year}", "own-address": f"{data['postal']} {data['town']}"}
-    for kind, text in own.items():
-        if kind not in guard.check(f"note: {text}\n", profile):
-            raise Blocked(f"the guard does not report the profile's own {kind[4:]}: nothing would be proven")
+def check_canaries(setup: Setup, profile, data: dict | None):
+    """Known values and a made-up secret must be reported. Silence would prove nothing."""
+    if profile is None:  # made-up values, one for each kind found by type
+        known = {"pesel": "PESEL 89070312343", "iban": "PL61 1090 1014 0000 0712 1981 2874",
+                 "email": "jan.canary" + "@" + "canary-firm.pl", "password": "password: k7Qm2pXw"}
+    else:  # every value the profile gives
+        known = {"own-" + key: data[key] for key in ("pesel", "phone", "email", "account") if key in data}
+        if "surname" in data:
+            known["own-name"] = " ".join([*data.get("first", [])[:1], data["surname"]])
+        if "birth" in data:
+            year, month, day = data["birth"]
+            known["own-birth-date"] = f"{day:02d}.{month:02d}.{year}"
+        if "postal" in data:
+            known["own-address"] = f"{data['postal']} {data['town']}"
+    for kind, text in known.items():
+        if kind not in text_kinds(f"note: {text}\n", profile):
+            raise Blocked(f"the guard does not report a known {kind}: nothing would be proven")
     token = "gh" + "p_" + "q7Rk2ZmX9vLp4TnB8wYc3HsD6fJg1AeU5oQi"  # made up
     if not secrets(setup, ["token " + token])[0]:
         raise Blocked("a test secret was not reported: the default rules do not work")
@@ -598,10 +640,18 @@ def scan(git: Git, options) -> int:
     if sys.version_info < (3, 11):
         raise Blocked("Python 3.11 or newer is needed")
     setup = Setup()
-    place = outside_file(options.profile or str(Path.home() / OWNER_FOLDER / "profile.json"), "the profile")
-    profile, data, allowed = load_profile(place)
+    if options.no_profile:
+        if options.profile:
+            raise Blocked("--no-profile is given together with a profile")
+        profile, data, allowed, folder = None, None, set(), Path.home() / OWNER_FOLDER
+        print("mode: by type only, no profile. Looked for: PESEL numbers, Polish IBANs, e-mail addresses, passwords, "
+              "keys and tokens of anyone. NOT looked for: the owner's name, login, phone, address and birth date.")
+    else:
+        place = outside_file(options.profile or str(Path.home() / OWNER_FOLDER / "profile.json"), "the profile")
+        profile, data, allowed = load_profile(place)
+        folder = place.parent
     # The owner's release and approval files lie beside the profile unless the command names others.
-    beside = {name: place.with_name(name) for name in ("released.txt", "approved.txt")}
+    beside = {name: folder / name for name in ("released.txt", "approved.txt")}
     releases = owner_lines(options.released or (str(beside["released.txt"]) if beside["released.txt"].is_file() else None),
                            "the release file")
     approvals = owner_lines(options.approved or (str(beside["approved.txt"]) if beside["approved.txt"].is_file() else None),
@@ -651,6 +701,7 @@ def main() -> int:
     try:
         parser = Arguments(add_help=False)
         parser.add_argument("--profile", default=os.environ.get("PUSH_GUARD_PROFILE") or None)
+        parser.add_argument("--no-profile", action="store_true")
         parser.add_argument("--remote", default="origin")
         parser.add_argument("--ref")
         parser.add_argument("--all", action="store_true")

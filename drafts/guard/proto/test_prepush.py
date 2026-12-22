@@ -166,8 +166,22 @@ def main():
         (box.work / "profile.json").write_text(json.dumps(PROFILE), encoding="utf-8")
         expect("profile inside a repository", box.guard(profile=box.work / "profile.json"), "FAIL", "the profile lies inside a repository")
         expect("profile missing", box.guard(profile=tmp / "none.json"), "FAIL", "the profile does not exist")
-        (tmp / "short.json").write_text(json.dumps({k: v for k, v in PROFILE.items() if k != "pesel"}), encoding="utf-8")
-        expect("profile without a PESEL", box.guard(profile=tmp / "short.json"), "FAIL", "the profile lacks: pesel")
+        (tmp / "empty.json").write_text("{}", encoding="utf-8")
+        expect("profile that gives nothing", box.guard(profile=tmp / "empty.json"), "FAIL", "the profile is empty")
+
+        # A profile may give only some fields, for example the name alone.
+        (tmp / "name.json").write_text(json.dumps({"surname": PROFILE["surname"], "first": PROFILE["first"],
+                                                   "identities": PROFILE["identities"]}), encoding="utf-8")
+        box = Sandbox(tmp, "name-only-name")
+        box.commit({"a.md": "Autor: Janowi Wiśniakowi dziękujemy\n"}, "docs: add")
+        expect("name-only profile: the name", box.guard(profile=tmp / "name.json"), "FAIL", "finding: own-name in file a.md")
+        box = Sandbox(tmp, "name-only-rest")
+        box.commit({"a.md": "tel. 601 234 567, ul. Polna 12, 80-123 Gdańsk, 03.07.1989, x 2 x 3 x 1 x 0 x\n"}, "docs: add")
+        expect("name-only profile: values it does not give pass", box.guard(profile=tmp / "name.json"), "<ok>", hidden=False)
+        box = Sandbox(tmp, "name-only-pesel")
+        box.commit({"a.md": "PESEL 89070312343\n"}, "docs: add")
+        expect("name-only profile: a PESEL is still found by type", box.guard(profile=tmp / "name.json"), "FAIL",
+               "finding: pesel in file a.md")
 
         box = Sandbox(tmp, "home")
         box.commit({"garden.md": content}, "docs: add")
@@ -180,6 +194,43 @@ def main():
         expect("profile found in the home folder", box.guard(profile=False), "FAIL", "finding: own-name in file garden.md", hidden=False)
         (home / ".push-guard" / "released.txt").write_text("own-name " + hashlib.sha256(content.encode()).hexdigest() + "\n")
         expect("release file found beside the profile", box.guard(profile=False), "<ok>", "released: 1", hidden=False)
+
+        # --no-profile: the guard holds none of the owner's data and finds only by type.
+        home = tmp / "home-without-profile"
+        (home / ".push-guard").mkdir(parents=True)
+
+        def bare(name: str):
+            box = Sandbox(tmp, name)
+            box.env.update(USERPROFILE=str(home), HOME=str(home))
+            box.env.pop("PUSH_GUARD_PROFILE", None)
+            box.identity("CI", "ci@example.com")
+            return box
+
+        box = bare("bare-clean")
+        box.commit({"a.md": "Etap 1/4, pages 51-413.\n"}, "docs: add")
+        expect("no profile: ordinary push passes", box.guard("--no-profile", profile=False), "<ok>", "mode: by type only")
+        expect("no profile and a profile together", box.guard("--no-profile"), "FAIL", "--no-profile is given together")
+
+        box = bare("bare-pesel")
+        box.commit({"a.md": "Klient: PESEL 44051401359\n"}, "docs: add")
+        expect("no profile: anyone's PESEL", box.guard("--no-profile", profile=False), "FAIL", "finding: pesel in file a.md")
+
+        box = bare("bare-mail")
+        box.commit({"a.md": "kontakt: ktos@firma-testowa.pl\n"}, "docs: add")
+        expect("no profile: anyone's e-mail", box.guard("--no-profile", profile=False), "FAIL", "finding: email in file a.md")
+
+        box = bare("bare-name")
+        box.commit({"a.md": "Kontakt: Jan Wiśniak, tel. 601 234 567\n"}, "docs: add")
+        expect("no profile: a name and a phone pass (stated limit)", box.guard("--no-profile", profile=False), "<ok>",
+               "NOT looked for", hidden=False)
+
+        box = bare("bare-identity")
+        box.identity(*ROBOT)
+        box.commit({"a.md": "text\n"}, "docs: add")
+        run = box.guard("--no-profile", profile=False)
+        expect("no profile: an identity outside the example domains", run, "FAIL", "finding: email in author field of commit")
+        (home / ".push-guard" / "released.txt").write_text("email " + run[1].split("sha256 ")[1].split()[0] + "\n")
+        expect("no profile: the owner released that identity", box.guard("--no-profile", profile=False), "<ok>", "released: 2")
 
     wrong = sum(bool(problems) for _, problems in results)
     print(f"== {len(results)} runs, {wrong} wrong")

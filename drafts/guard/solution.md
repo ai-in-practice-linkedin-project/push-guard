@@ -193,6 +193,20 @@ Tests: `proto/test_prepush.py`, 24 real runs in throwaway repositories with the 
 (`examples/test-runs/18-prepush-throwaway-repositories.txt`). They were written by the author of `prepush.py`, so
 they show that the parts are joined; they are not proof. Proof needs a fresh tester who pushes for real.
 
+Changed the same day, on the owner's decisions (v0.2, ADR-0008): the owner wants none of their data in the guard;
+their name is public on GitHub and needs no protection; their commits carry GitHub's no-reply address.
+
+6. **No profile.** With `--no-profile` the guard holds none of the owner's data and finds only by type: PESEL
+   numbers, Polish IBANs, e-mail addresses, passwords, keys and tokens of anyone, the owner included. The owner's
+   name, login, phone, address and birth date are then not looked for, and the first report line says so.
+7. **Partial profile.** A profile may give any subset of the fields (for example the name alone); only what it
+   gives is looked for. A street needs its building and a postal code its town.
+8. **Identities without a profile.** No identity is listed, so an author, committer or tagger address outside the
+   example domains is an `email` finding until the owner releases that exact identity in `released.txt`.
+
+Tests after the change: 34 runs, all right (`examples/test-runs/19-prepush-no-profile-and-partial-profiles.txt`),
+again by the author of `prepush.py`.
+
 Known limits of the pre-push command:
 
 - Every limit of guard v5 stays (sections 8 and 9).
